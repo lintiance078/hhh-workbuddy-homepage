@@ -2522,7 +2522,7 @@ body.cur-trail .trail-dot{display:block}
           </button>
           <button type="button" class="tcard" data-tool="aiimg">
             <span class="tcard-go">→</span>
-            <span class="tcard-ico">🎨</span>
+            <span class="tcard-ico">🖼️</span>
             <h4>AI 文生图</h4>
             <p>文字描述生成图片，支持自定义 API 和模型</p>
           </button>
@@ -4011,29 +4011,6 @@ body.cur-trail .trail-dot{display:block}
             el.year.textContent = new Date().getFullYear();
         })();
     </script>
-      </div>
-          <div class="ws-bar-r">
-            <button class="btn ws-refresh" id="wsRefresh">刷新</button>
-          </div>
-        </div>
-
-        <!-- 搜索框：本地过滤，中英关键词都能命中 -->
-        <div class="ws-search">
-          <input type="search" id="wsSearch" placeholder="搜裂缝、突击、希图斯、Axi…（中英文都行）" autocomplete="off">
-          <button class="btn ws-clear" id="wsClear" hidden>清空</button>
-        </div>
-
-        <div class="ws-body" id="wsBody">
-          <p class="ws-empty">正在拉取世界状态…</p>
-        </div>
-
-        <p class="ws-foot">
-          数据来自公开接口
-          <a href="https://docs.tenno.tools/api/" target="_blank" rel="noopener">tenno.tools</a>
-          · 中文译名来自
-          <a href="https://github.com/KingPrimes/DataSource" target="_blank" rel="noopener">KingPrimes/DataSource</a>
-          · 与 Digital Extremes 无关
-        </p>
       </div>
     </section>
 
@@ -6076,13 +6053,35 @@ function pfUpdatePreview(){
 }
 $('#pfAbout').addEventListener('input', pfUpdatePreview);
 $('#pfName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#pfSave').click(); });
-$('#pfSave').addEventListener('click', () => {
+$('#pfSave').addEventListener('click', async () => {
   /* 第二道闸：就算有人绕过入口、直接把弹窗的 open 类糊上，
      这里也不放行。写入永远要过权限判断。 */
   if (!canEditProfile()){ toast('只有登录后才能改名称和简介'); return; }
   const name = $('#pfName').value.trim();
   const about = $('#pfAbout').value.trim();
   if (!name){ toast('网站名称不能空着'); $('#pfName').focus(); return; }
+
+  /* 线上模式 + 管理员：先同步到后端，成功后再更新本地。
+     后端挂了就退回只存本地，至少自己电脑上能看到改动。 */
+  if (MODE.online && isAdminUser){
+    try{
+      const r = await fetch('/api/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + adminToken
+        },
+        body: JSON.stringify({ name, about, slogan: profileStore.slogan || '' })
+      });
+      const data = await r.json().catch(() => null);
+      if (!r.ok || !data || !data.ok){
+        toast('同步到线上失败，已保存到本地');
+      }
+    }catch(e){
+      toast('网络不通，已保存到本地');
+    }
+  }
+
   if (name === CONFIG.name && about === CONFIG.about){
     /* 改回原样等于没改，把存档清掉 */
     delete profileStore.name; delete profileStore.about;
@@ -9924,6 +9923,24 @@ function bindCopy(btnSel, source, okMsg){
  */
 (async function boot(){
   await probeBackend();
+
+  /* 线上模式：从后端拉网站资料（站名/简介/标语），覆盖本地存档。
+     后端没有就用本地存档，再没有就用 CONFIG 默认值。 */
+  if (MODE.online){
+    try{
+      const r = await fetch('/api/profile', { headers: { 'Accept': 'application/json' } });
+      if (r.ok){
+        const data = await r.json();
+        if (data && data.ok && data.profile){
+          const p = data.profile;
+          if (p.name) profileStore.name = p.name;
+          if (p.about) profileStore.about = p.about;
+          if (p.slogan) profileStore.slogan = p.slogan;
+          store.set(PROFILE_KEY, profileStore);
+        }
+      }
+    }catch(e){ /* 拉不到就用本地存档，不阻塞启动 */ }
+  }
 
   if (MODE.online){
     /* 有 token 但可能过期了，reloadPosts 里会验一次，401 自动退回访客 */
