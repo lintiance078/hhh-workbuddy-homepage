@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>林天策大王666 · 个人主页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 <meta name="description" content="林天策大王666的个人主页 — 关于、便签、工具">
 <meta property="og:title" content="林天策大王666 · 个人主页">
 <meta property="og:type" content="website">
@@ -503,190 +504,925 @@ html[data-layout="wide"] .wrap{max-width:1080px}
 }
 .color-field input:focus{border-color:var(--accent)}
 
-/* ========== 星际战甲 · 世界状态 ==========
-   布局思路：先按「手机单列」写基础样式，再用 min-width 往上加多列。
-   这样窄屏永远不会漏，宽屏才逐级增强。 */
-.ws-bar{
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  padding:9px 12px;margin-bottom:10px;
-  border:1px solid var(--line);border-radius:10px;background:var(--bg);
-  font-size:12px;
-}
-.ws-bar-l{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
-.ws-bar-r{flex:none}
-.ws-dot{
-  width:7px;height:7px;border-radius:50%;flex:none;
-  background:var(--muted);transition:background .2s;
-}
-.ws-dot.live{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
-.ws-dot.err{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.18)}
-.ws-dot.load{background:#f59e0b;animation:wsPulse 1.1s ease-in-out infinite}
-@keyframes wsPulse{0%,100%{opacity:1}50%{opacity:.35}}
-.ws-bar-t{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ws-refresh{padding:4px 12px;font-size:12px}
 
-/* 搜索框：手机占满，电脑限宽 */
-.ws-search{display:flex;gap:7px;margin-bottom:12px}
-.ws-search input{
-  flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);
-  color:var(--text);padding:9px 12px;border-radius:9px;font-size:13px;
-  font-family:inherit;outline:none;
-}
-.ws-search input:focus{border-color:var(--accent)}
-.ws-search input::-webkit-search-cancel-button{display:none}
-.ws-clear{padding:4px 10px;font-size:12px;flex:none}
+        #tool-aiimg{
+            --bg: #1a1a2e;
+            --panel-bg: rgba(255, 255, 255, 0.05);
+            --panel-border: rgba(255, 255, 255, 0.09);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --input-border: rgba(255, 255, 255, 0.18);
+            --text: #e6e6e6;
+            --text-dim: #9aa3b8;
+            --accent: #6a11cb;
+            --accent-2: #2575fc;
+            --accent-soft: rgba(106, 17, 203, 0.18);
+            --accent-text: #b98cff;
+            --chip-bg: rgba(255, 255, 255, 0.07);
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            --title-gradient: linear-gradient(135deg, #8ec5fc, #e0c3fc);
+            --error-bg: rgba(255, 80, 80, 0.10);
+            --error-border: rgba(255, 80, 80, 0.35);
+            --error-text: #ffb3b3;
+            --success-bg: rgba(46, 204, 113, 0.10);
+            --success-border: rgba(46, 204, 113, 0.35);
+            --success-text: #a8f0c6;
+        }
 
-.ws-body{display:grid;grid-template-columns:1fr;gap:10px}
-.ws-empty{
-  color:var(--muted);font-size:12.5px;text-align:center;
-  padding:26px 12px;line-height:1.7;
-}
-.ws-foot{
-  margin-top:14px;font-size:11px;color:var(--muted);opacity:.85;
-  line-height:1.65;text-align:center;
-}
-.ws-foot a{color:var(--accent);text-decoration:none}
-.ws-foot a:hover{text-decoration:underline}
+        #tool-aiimg[data-theme="light"]{
+            --bg: #eef1f7;
+            --panel-bg: rgba(255, 255, 255, 0.92);
+            --panel-border: rgba(20, 30, 60, 0.10);
+            --input-bg: #ffffff;
+            --input-border: rgba(20, 30, 60, 0.16);
+            --text: #23263b;
+            --text-dim: #5a6178;
+            --accent-soft: rgba(106, 17, 203, 0.10);
+            --accent-text: #6a11cb;
+            --chip-bg: rgba(20, 30, 60, 0.06);
+            --shadow: 0 8px 24px rgba(20, 30, 60, 0.10);
+            --title-gradient: linear-gradient(135deg, #4b2fa0, #1a5fd7);
+            --error-bg: rgba(255, 80, 80, 0.08);
+            --error-border: rgba(255, 80, 80, 0.30);
+            --error-text: #b03030;
+            --success-bg: rgba(46, 204, 113, 0.10);
+            --success-border: rgba(46, 204, 113, 0.35);
+            --success-text: #157a45;
+        }
 
-/* ---- 模块卡片 ---- */
-.ws-card{
-  border:1px solid var(--line);border-radius:12px;background:var(--card);
-  overflow:hidden;
-}
-.ws-head{
-  display:flex;align-items:center;gap:8px;padding:11px 13px;
-  cursor:pointer;user-select:none;background:var(--bg);
-  border-bottom:1px solid transparent;transition:border-color .15s;
-}
-.ws-card.open .ws-head{border-bottom-color:var(--line)}
-.ws-head:hover{background:var(--hover)}
-.ws-ico{font-size:15px;flex:none;line-height:1}
-.ws-title{font-size:13.5px;font-weight:600;flex:1;min-width:0;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ws-n{
-  font-size:10.5px;padding:1.5px 7px;border-radius:20px;flex:none;
-  background:rgba(var(--accent-rgb),.14);color:var(--accent);
-  border:1px solid rgba(var(--accent-rgb),.3);
-}
-.ws-n.zero{background:transparent;color:var(--muted);border-color:var(--line)}
-.ws-arrow{
-  font-size:10px;color:var(--muted);flex:none;transition:transform .18s;
-}
-.ws-card.open .ws-arrow{transform:rotate(90deg)}
-.ws-inner{padding:12px 13px 14px;display:none}
-.ws-card.open .ws-inner{display:block}
+        #tool-aiimg *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
 
-/* ---- 条目行 ---- */
-.ws-item{
-  padding:9px 0;border-bottom:1px dashed var(--line);
-}
-.ws-item:last-child{border-bottom:none;padding-bottom:0}
-.ws-item:first-child{padding-top:0}
-.ws-row1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.ws-name{font-size:13px;font-weight:500;color:var(--text)}
-.ws-en{font-size:10.5px;color:var(--muted);opacity:.75}
-.ws-row2{
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  margin-top:4px;font-size:11.5px;color:var(--muted);
-}
-.ws-chip{
-  font-size:10.5px;padding:1.5px 7px;border-radius:6px;
-  background:var(--bg);border:1px solid var(--line);color:var(--muted);
-}
-.ws-chip.hot{border-color:rgba(var(--accent-rgb),.4);color:var(--accent);
-  background:rgba(var(--accent-rgb),.08)}
-.ws-timer{
-  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
-  color:var(--accent);font-weight:600;flex:none;
-}
-.ws-timer.soon{color:#f59e0b}
+        #tool-aiimg{
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
 
-/* ---- 纪元分组头（裂缝用） ---- */
-.ws-tier{
-  display:flex;align-items:center;gap:8px;margin:12px 0 5px;
-  font-size:11.5px;color:var(--muted);font-weight:600;
-}
-.ws-tier:first-child{margin-top:0}
-.ws-tier::after{
-  content:'';flex:1;height:1px;background:var(--line);
-}
-.ws-tier b{color:var(--text);font-size:12px}
+        #tool-aiimg::before{
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(600px circle at 12% 8%, rgba(106, 17, 203, 0.13), transparent 60%),
+                radial-gradient(800px circle at 88% 92%, rgba(37, 117, 252, 0.11), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
 
-/* ---- 进度条（入侵 / 巨人战舰） ---- */
-.ws-prog{
-  height:6px;border-radius:4px;background:var(--line);
-  overflow:hidden;margin:7px 0 5px;position:relative;
-}
-.ws-prog i{display:block;height:100%;border-radius:4px;
-  background:var(--accent);transition:width .4s}
-.ws-prog i.win{background:#22c55e}
-.ws-prog i.lose{background:#ef4444}
-.ws-prog-l{
-  display:flex;justify-content:space-between;gap:8px;
-  font-size:10.5px;color:var(--muted);
-}
+        #tool-aiimg .container{
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
 
-/* ---- 奖励列表 ---- */
-.ws-rew{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.ws-rew span{
-  font-size:10.5px;padding:2px 7px;border-radius:6px;
-  background:var(--bg);border:1px solid var(--line);color:var(--muted);
-}
-.ws-rew span b{color:var(--text);font-weight:500}
-.ws-rew span em{color:var(--accent);font-style:normal;margin-left:3px}
+        /* ========== 头部 ========== */
+        #tool-aiimg header{
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--panel-border);
+            position: relative;
+        }
 
-/* ---- 平原昼夜 ---- */
-.ws-cycle{display:flex;align-items:center;gap:10px;padding:8px 0}
-.ws-cycle:not(:last-child){border-bottom:1px dashed var(--line)}
-.ws-cycle-ico{font-size:19px;flex:none;line-height:1}
-.ws-cycle-b{flex:1;min-width:0}
-.ws-cycle-t{font-size:12.5px;font-weight:500}
-.ws-cycle-s{font-size:11px;color:var(--muted);margin-top:2px}
+        #tool-aiimg h1{
+            font-size: 2.5rem;
+            background: var(--title-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
 
-/* ---- 搜索无结果 ---- */
-.ws-noresult{
-  grid-column:1/-1;text-align:center;color:var(--muted);
-  font-size:12.5px;padding:24px 12px;
-}
+        #tool-aiimg .subtitle{
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
 
-/* ===== 宽屏增强：平板起两列，电脑三列 =====
-   关于 auto-placement 的坑：裂缝是长列表（wide），如果给它 span 2，
-   它左边那列会被顶下去，右边留一大块空白 —— 实测很难看。
-   所以宽屏下让「裂缝」独占一整行，剩下 7 张卡自动流进三列里。 */
-@media (min-width:768px){
-  .ws-body{grid-template-columns:repeat(2,1fr);align-items:start}
-  .ws-card.wide{grid-column:1/-1}
-  .ws-search{max-width:460px}
-}
-@media (min-width:1100px){
-  .ws-body{grid-template-columns:repeat(3,1fr)}
-  /* 独占一行，不用 span 2：span 2 会把它右边那格空出来 */
-  .ws-card.wide{grid-column:1/-1}
-  /* 裂缝太长，独占一行时用两栏排纪元分组，省一半高度 */
-  .ws-card.wide .ws-inner{
-    column-count:2;column-gap:22px;
-  }
-  .ws-card.wide .ws-tier{break-inside:avoid}
-  .ws-card.wide .ws-item{break-inside:avoid}
-}
+        #tool-aiimg .settings-btn{
+            position: absolute;
+            top: 4px;
+            right: 0;
+        }
 
-/* ===== 手机微调：触控目标加大、间距收紧 ===== */
-@media (max-width:560px){
-  .ws-head{padding:12px 12px}
-  .ws-item{padding:10px 0}
-  .ws-bar{padding:8px 10px}
-  .ws-foot{text-align:left}
-  /* 状态条在手机上太窄，文字会被省略号吃掉。
-     让整行变成两段式：上面一行放状态文字，刷新按钮独占下面一行。 */
-  .ws-bar{gap:8px}
-  .ws-bar-l{flex:1 1 100%}
-  .ws-bar-r{flex:1 1 100%}
-  .ws-refresh{width:100%;padding:7px 12px}
-  .ws-search{gap:6px}
-  .ws-cycle-ico{font-size:17px}
-  /* 纪元分组头在窄屏不换行，后面的人数挤到右边 */
-  .ws-tier{flex-wrap:nowrap}
-}
+        #tool-aiimg .settings-btn .dot{
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff5a5a;
+            border: 1px solid var(--bg);
+        }
+
+        /* ========== 主面板 ========== */
+        #tool-aiimg .main-content{
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(6px);
+        }
+
+        #tool-aiimg .form-group{
+            margin-bottom: 20px;
+        }
+
+        #tool-aiimg .form-label{
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        #tool-aiimg .form-label > i:first-child{
+            margin-right: 7px;
+            color: var(--accent-text);
+            width: 16px;
+            text-align: center;
+        }
+
+        #tool-aiimg input[type="text"], #tool-aiimg input[type="password"], #tool-aiimg input[type="number"], #tool-aiimg textarea, #tool-aiimg select{
+            width: 100%;
+            padding: 11px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        #tool-aiimg input::placeholder, #tool-aiimg textarea::placeholder{
+            color: var(--text-dim);
+            opacity: 0.7;
+        }
+
+        #tool-aiimg input:focus, #tool-aiimg textarea:focus, #tool-aiimg select:focus{
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        #tool-aiimg textarea{
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        #tool-aiimg .textarea-wrap{
+            position: relative;
+        }
+
+        #tool-aiimg .char-count{
+            position: absolute;
+            right: 10px;
+            bottom: 8px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            background: var(--input-bg);
+            padding: 1px 6px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        /* 描述框标签行：左侧标签 + 右侧便利小按钮 */
+        #tool-aiimg .prompt-head{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        #tool-aiimg .prompt-head .form-label{
+            margin-bottom: 0;
+        }
+
+        #tool-aiimg .mini-tools{
+            display: flex;
+            gap: 6px;
+        }
+
+        #tool-aiimg .btn-mini{
+            font-size: 0.78rem;
+            padding: 3px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--input-border);
+            background: var(--chip-bg);
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        #tool-aiimg .btn-mini:hover{
+            color: var(--text);
+            border-color: var(--accent-text);
+        }
+
+        #tool-aiimg .btn-mini.active{
+            background: var(--accent-soft);
+            border-color: var(--accent-text);
+            color: var(--accent-text);
+            font-weight: 600;
+        }
+
+        #tool-aiimg .input-with-btn{
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        #tool-aiimg .input-with-btn input{
+            flex: 1;
+            min-width: 0;
+        }
+
+        #tool-aiimg .size-controls{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* ========== 按钮 ========== */
+        #tool-aiimg .btn{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 15px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: var(--chip-bg);
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        #tool-aiimg .btn:hover{
+            transform: translateY(-1px);
+        }
+
+        #tool-aiimg .btn:active{
+            transform: translateY(0);
+        }
+
+        #tool-aiimg .btn:disabled{
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #tool-aiimg .btn-primary{
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(106, 17, 203, 0.35);
+        }
+
+        #tool-aiimg .btn-primary:hover{
+            box-shadow: 0 6px 20px rgba(106, 17, 203, 0.45);
+        }
+
+        #tool-aiimg .btn-ghost{
+            background: transparent;
+            border-color: var(--input-border);
+            color: var(--text-dim);
+        }
+
+        #tool-aiimg .btn-ghost:hover{
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        #tool-aiimg .btn-danger{
+            background: rgba(255, 90, 90, 0.14);
+            border-color: rgba(255, 90, 90, 0.45);
+            color: #e06060;
+        }
+
+        #tool-aiimg .btn-danger:hover{
+            background: rgba(255, 90, 90, 0.24);
+        }
+
+        #tool-aiimg[data-theme="light"] .btn-danger{
+            color: #c03030;
+        }
+
+        #tool-aiimg .btn-sm{
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        #tool-aiimg .btn-lg{
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        #tool-aiimg .btn-icon{
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border-radius: 8px;
+            background: var(--chip-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-dim);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        #tool-aiimg .btn-icon:hover{
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        #tool-aiimg .generate-btn{
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, box-shadow 0.3s, transform 0.2s;
+            margin-top: 10px;
+        }
+
+        #tool-aiimg .generate-btn:hover:not(:disabled){
+            box-shadow: 0 6px 20px rgba(106, 17, 203, 0.45);
+            transform: translateY(-1px);
+        }
+
+        #tool-aiimg .generate-btn:disabled{
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ========== 加载 / 消息 ========== */
+        #tool-aiimg .loading{
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        #tool-aiimg .spinner{
+            border: 4px solid rgba(150, 150, 150, 0.18);
+            border-radius: 50%;
+            border-top: 4px solid var(--accent);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #tool-aiimg .loading-text{
+            font-size: 0.92rem;
+            color: var(--text-dim);
+        }
+
+        #tool-aiimg .loading-time{
+            color: var(--accent-text);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #tool-aiimg .error-message, #tool-aiimg .success-message{
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 20px;
+            display: none;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            word-break: break-all;
+        }
+
+        #tool-aiimg .error-message{
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+        }
+
+        #tool-aiimg .success-message{
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success-text);
+        }
+
+        /* ========== 生成结果 ========== */
+        #tool-aiimg .image-container{
+            margin-top: 25px;
+            background: var(--chip-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 20px;
+            display: none;
+        }
+
+        #tool-aiimg .image-block{
+            text-align: center;
+        }
+
+        #tool-aiimg .image-block + .image-block{
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--panel-border);
+        }
+
+        #tool-aiimg .generated-img{
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+            cursor: zoom-in;
+        }
+
+        #tool-aiimg .img-missing{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 30px 16px;
+            line-height: 1.5;
+        }
+
+        #tool-aiimg .img-missing i{
+            font-size: 1.6rem;
+            opacity: 0.6;
+        }
+
+        #tool-aiimg .url-container{
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--input-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            text-align: left;
+        }
+
+        #tool-aiimg .url-title{
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        #tool-aiimg .url-display{
+            display: flex;
+            gap: 8px;
+        }
+
+        #tool-aiimg .url-input{
+            flex: 1;
+            min-width: 0;
+            font-family: monospace;
+            font-size: 0.85rem !important;
+            padding: 8px 10px !important;
+        }
+
+        #tool-aiimg .copy-btn.copied{
+            background: var(--success-bg) !important;
+            border-color: var(--success-border) !important;
+            color: var(--success-text) !important;
+        }
+
+        /* ========== 设置抽屉 ========== */
+        #tool-aiimg .drawer-mask{
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        #tool-aiimg .drawer-mask.open{
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #tool-aiimg .drawer{
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            height: 100dvh;
+            width: min(400px, 100vw);
+            background: var(--bg);
+            border-left: 1px solid var(--panel-border);
+            z-index: 2100;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(105%);
+            visibility: hidden;
+            transition: transform 0.3s ease, visibility 0.3s;
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.25);
+        }
+
+        #tool-aiimg .drawer.open{
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        #tool-aiimg .drawer-header{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--panel-border);
+            flex-shrink: 0;
+        }
+
+        #tool-aiimg .drawer-header h2{
+            font-size: 1.15rem;
+            color: var(--accent-text);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        #tool-aiimg .drawer-body{
+            overflow-y: auto;
+            padding: 20px 20px 48px;
+            flex: 1;
+        }
+
+        #tool-aiimg .drawer-section + .drawer-section{
+            margin-top: 28px;
+        }
+
+        #tool-aiimg .drawer-section > h3{
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        #tool-aiimg .drawer-section > h3 > i{
+            color: var(--accent-text);
+        }
+
+        #tool-aiimg .drawer-section .form-group:last-child{
+            margin-bottom: 0;
+        }
+
+        /* ========== 开关 ========== */
+        #tool-aiimg .switch{
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        #tool-aiimg .switch input{
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        #tool-aiimg .switch .slider{
+            position: absolute;
+            inset: 0;
+            background: var(--input-border);
+            border-radius: 999px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        #tool-aiimg .switch .slider::before{
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        #tool-aiimg .switch input:checked + .slider{
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        }
+
+        #tool-aiimg .switch input:checked + .slider::before{
+            transform: translateX(20px);
+        }
+
+        #tool-aiimg .row{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        #tool-aiimg .row .form-label{
+            margin-bottom: 0;
+        }
+
+        /* ========== 抽屉内预设 / 提示 ========== */
+        #tool-aiimg .preset-chips{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        #tool-aiimg .chip{
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--chip-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-dim);
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+        }
+
+        #tool-aiimg .chip:hover{
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        #tool-aiimg .chip.active{
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent-text);
+        }
+
+        #tool-aiimg select{
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+                              linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+            background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+            padding-right: 34px;
+        }
+
+        #tool-aiimg select option{
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        #tool-aiimg .hint{
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        #tool-aiimg .btn-row{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #tool-aiimg .label-extra{
+            margin-left: auto;
+            font-size: 0.78rem;
+            font-weight: 400;
+            opacity: 0.75;
+        }
+
+        #tool-aiimg .link-action{
+            color: var(--accent-text);
+            text-decoration: none;
+        }
+
+        #tool-aiimg .link-action:hover{
+            text-decoration: underline;
+        }
+
+        #tool-aiimg .badge{
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        #tool-aiimg .badge:empty{
+            display: none;
+        }
+
+        /* ========== 历史记录（抽屉内） ========== */
+        #tool-aiimg .history-list{
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #tool-aiimg .history-item{
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background: var(--chip-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        #tool-aiimg .history-item:hover{
+            border-color: var(--accent);
+        }
+
+        #tool-aiimg .history-thumb{
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: var(--input-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            text-align: center;
+        }
+
+        #tool-aiimg .history-thumb img{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #tool-aiimg .history-info{
+            flex: 1;
+            min-width: 0;
+        }
+
+        #tool-aiimg .history-prompt{
+            font-size: 0.86rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        #tool-aiimg .history-meta{
+            font-size: 0.73rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #tool-aiimg .history-actions{
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        #tool-aiimg .empty-state{
+            text-align: center;
+            padding: 28px 12px;
+            color: var(--text-dim);
+        }
+
+        #tool-aiimg .empty-state > i{
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: block;
+            opacity: 0.45;
+        }
+
+        #tool-aiimg .empty-state p{
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        /* ========== 灯箱 ========== */
+        #tool-aiimg .lightbox{
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 14px;
+            padding: 24px;
+        }
+
+        #tool-aiimg .lightbox[hidden]{
+            display: none;
+        }
+
+        #tool-aiimg .lightbox img{
+            max-width: 92vw;
+            max-height: 82vh;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        #tool-aiimg .lightbox-actions{
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ========== Toast ========== */
+        #tool-aiimg .toast-container{
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 4000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #tool-aiimg .toast{
+            background: var(--panel-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            font-size: 0.88rem;
+            backdrop-filter: blur(8px);
+            max-width: 320px;
+        }
+
+        #tool-aiimg .toast.show{
+            transform: translateX(0);
+        }
+
+        #tool-aiimg .toast-success{
+            border-color: var(--success-border);
+        }
+
+        #tool-aiimg .toast-error{
+            border-color: var(--error-border);
+        }
+
+        /* ========== 页脚 ========== */
+        #tool-aiimg .footer{
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--panel-border);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 560px) {
+            #tool-aiimg{ padding: 10px; }
+            #tool-aiimg .container{ padding: 10px 6px 20px; }
+            #tool-aiimg h1{ font-size: 1.8rem; }
+            #tool-aiimg .main-content{ padding: 16px; }
+            #tool-aiimg .settings-btn{ position: static; margin-top: 12px; }
+            #tool-aiimg .drawer{ width: 100vw; }
+        }
+    
 
 /* ========== 赞赏（并入关于页） ========== */
 .qr-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
@@ -1784,11 +2520,11 @@ body.cur-trail .trail-dot{display:block}
             <h4>文本统计</h4>
             <p>数字数、字节、行数，顺手去重去空行</p>
           </button>
-          <button type="button" class="tcard" data-tool="worldstate">
+          <button type="button" class="tcard" data-tool="aiimg">
             <span class="tcard-go">→</span>
-            <span class="tcard-ico">🛰</span>
-            <h4>世界状态</h4>
-            <p>星际战甲实时情报：裂缝、突击、平原昼夜、虚空商人</p>
+            <span class="tcard-ico">🎨</span>
+            <h4>AI 文生图</h4>
+            <p>文字描述生成图片，支持自定义 API 和模型</p>
           </button>
         </div>
       </div>
@@ -2121,23 +2857,1161 @@ body.cur-trail .trail-dot{display:block}
       </div>
 
       <!-- ============================================================
-           子界面：星际战甲 · 世界状态
+           子界面：AI 文生图
            ------------------------------------------------------------
-           数据来自两个公开接口（都支持跨域，前端可直连）：
-             · api.tenno.tools/worldstate/pc  —— 实时世界状态
-             · cdn.jsdelivr.net/gh/KingPrimes/DataSource/warframe/
-                 translation.json             —— 官方中文译名表
-           每次进这个工具都重新拉，不做缓存（主人明确要求）。
+           调用 OpenAI 兼容的图片生成 API（默认火山方舟 Ark）。
+           所有数据存在本机浏览器，不经过第三方服务器。
            ============================================================ -->
-      <div class="tool-view" id="tool-worldstate" hidden>
+      <div class="tool-view" id="tool-aiimg" hidden>
         <button type="button" class="btn tool-back" data-back="1">← 返回工具箱</button>
+<div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> AI文生图程序</h1>
+            <p class="subtitle">使用AI生成图像，支持自定义API URL和模型名称</p>
+            <button class="btn-icon settings-btn" id="settingsBtn" title="设置">
+                <i class="fas fa-cog"></i>
+                <span class="dot" hidden id="settingsDot"></span>
+            </button>
+        </header>
 
-        <!-- 顶部状态条：数据来源 / 更新时间 / 刷新 -->
-        <div class="ws-bar">
-          <div class="ws-bar-l">
-            <span class="ws-dot" id="wsDot"></span>
-            <span class="ws-bar-t" id="wsUpdated">还没加载</span>
-          </div>
+        <!-- ================= 主页面（保持最初简洁形态） ================= -->
+        <div class="main-content">
+            <div class="form-group">
+                <label class="form-label" for="apiKey">
+                    <i class="fas fa-key"></i> API Key
+                </label>
+                <div class="input-with-btn">
+                    <input autocomplete="off" id="apiKey" placeholder="输入您的API Key" type="password">
+                    <button class="btn-icon" id="toggleKeyBtn" title="显示 / 隐藏">
+                        <i class="fas fa-eye" id="toggleKeyIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="apiUrl">
+                    <i class="fas fa-link"></i> API URL
+                </label>
+                <input id="apiUrl" list="apiUrlList" placeholder="输入API URL" type="text" value="https://ark.cn-beijing.volces.com/api/v3/images/generations">
+                <datalist id="apiUrlList">
+                    <option value="https://ark.cn-beijing.volces.com/api/v3/images/generations">火山方舟 Ark</option>
+                    <option value="https://api.openai.com/v1/images/generations">OpenAI</option>
+                    <option value="https://api.siliconflow.cn/v1/images/generations">SiliconFlow 硅基流动</option>
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="model">
+                    <i class="fas fa-cogs"></i> 模型名称
+                </label>
+                <input id="model" list="modelList" placeholder="输入模型名称" type="text" value="doubao-seedream-4-5-251128">
+                <datalist id="modelList">
+                    <option value="doubao-seedream-4-5-251128"></option>
+                    <option value="doubao-seedream-4-0-250828"></option>
+                    <option value="doubao-seedream-3-0-t2i-250415"></option>
+                    <option value="gpt-image-1"></option>
+                    <option value="FLUX.1-schnell"></option>
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <div class="prompt-head">
+                    <label class="form-label" for="prompt">
+                        <i class="fas fa-pen"></i> <span id="promptLabel">图像描述</span>
+                    </label>
+                    <div class="mini-tools">
+                        <button class="btn-mini" id="negModeBtn" title="点击切换为负向提示词输入框" type="button">负面</button>
+                        <button class="btn-mini" id="inspireBtn" title="随机填入一条灵感描述" type="button">灵感</button>
+                        <button class="btn-mini" id="watermarkBtn" title="AI 生成水印开关" type="button">水印</button>
+                    </div>
+                </div>
+                <div class="textarea-wrap">
+                    <textarea id="prompt" maxlength="1000" placeholder="描述您想要生成的图像，例如：雨后，出现一道彩虹，飞过一群鸟儿">雨后，出现一道彩虹，飞过一群鸟儿</textarea>
+                    <span class="char-count" id="promptCount">0 / 1000</span>
+                </div>
+                <p class="hint" id="promptHint">Ctrl + Enter 可快速生成</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-expand-arrows-alt"></i> 图像尺寸</label>
+                <div class="size-controls">
+                    <div>
+                        <label class="form-label" for="width">宽度 (像素)</label>
+                        <input id="width" max="4096" min="256" step="64" type="number" value="2048">
+                    </div>
+                    <div>
+                        <label class="form-label" for="height">高度 (像素)</label>
+                        <input id="height" max="4096" min="256" step="64" type="number" value="2048">
+                    </div>
+                </div>
+            </div>
+
+            <button class="generate-btn" id="generateBtn">
+                <i class="fas fa-magic"></i> 生成图像
+            </button>
+
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p class="loading-text">正在生成图像，请稍候... <span class="loading-time" id="loadingTime">0.0 秒</span></p>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-triangle"></i> <span id="errorText"></span>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                <i class="fas fa-check-circle"></i> <span id="successText"></span>
+            </div>
+
+            <div class="image-container" id="imageContainer">
+                <div id="imageList"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© <span id="year"></span> AI文生图程序 | 完全在浏览器中运行，数据不会经过第三方服务器</p>
+        </div>
+    </div>
+
+    <!-- ================= 设置抽屉 ================= -->
+    <div class="drawer-mask" id="drawerMask"></div>
+    <aside class="drawer" id="settingsDrawer">
+        <div class="drawer-header">
+            <h2><i class="fas fa-sliders-h"></i> 设置</h2>
+            <button class="btn-icon" id="drawerClose" title="关闭"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="drawer-body">
+            <!-- 生成选项 -->
+            <section class="drawer-section">
+                <h3><i class="fas fa-wand-magic-sparkles"></i> 生成选项</h3>
+
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-expand-arrows-alt"></i> 尺寸预设</label>
+                    <div class="preset-chips" id="sizePresets">
+                        <button class="chip" data-h="2048" data-w="2048">1:1 方形</button>
+                        <button class="chip" data-h="1080" data-w="1920">16:9 横版</button>
+                        <button class="chip" data-h="1920" data-w="1080">9:16 竖版</button>
+                        <button class="chip" data-h="1296" data-w="1728">4:3</button>
+                        <button class="chip" data-h="1728" data-w="1296">3:4</button>
+                        <button class="chip" data-h="2160" data-w="3840">4K 超清</button>
+                    </div>
+                    <p class="hint">点击预设将同步到主页的宽高输入框。</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="count"><i class="fas fa-images"></i> 生成数量</label>
+                    <select id="count">
+                        <option value="1">1 张</option>
+                        <option value="2">2 张</option>
+                        <option value="3">3 张</option>
+                        <option value="4">4 张</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="seed"><i class="fas fa-dice"></i> 随机种子</label>
+                    <div class="input-with-btn">
+                        <input id="seed" min="0" placeholder="留空表示随机" step="1" type="number">
+                        <button class="btn-icon" id="randomSeedBtn" title="生成随机种子"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                    <p class="hint">固定种子 + 相同参数可复现相似结果，便于调试对比。</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="responseFormat"><i class="fas fa-file-code"></i> 响应格式</label>
+                    <select id="responseFormat">
+                        <option value="url">URL 链接</option>
+                        <option value="b64_json">Base64 内联数据</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 外观 -->
+            <section class="drawer-section">
+                <h3><i class="fas fa-palette"></i> 外观</h3>
+                <div class="form-group row">
+                    <label class="form-label" for="themeSwitch">
+                        <i class="fas fa-moon"></i> 深色主题
+                    </label>
+                    <label class="switch">
+                        <input id="themeSwitch" type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 工具 -->
+            <section class="drawer-section">
+                <h3><i class="fas fa-toolbox"></i> 工具</h3>
+                <div class="btn-row">
+                    <button class="btn btn-ghost btn-sm" id="copyCurrentPromptBtn"><i class="fas fa-copy"></i> 复制输入</button>
+                    <button class="btn btn-ghost btn-sm" id="copyCurlBtn" title="复制本次请求的 curl 命令，便于调试"><i class="fas fa-terminal"></i> 复制请求</button>
+                    <button class="btn btn-ghost btn-sm" id="exportBtn"><i class="fas fa-file-export"></i> 导出配置</button>
+                    <button class="btn btn-ghost btn-sm" id="importBtn"><i class="fas fa-file-import"></i> 导入配置</button>
+                    <input accept=".json,application/json" hidden id="importFile" type="file">
+                </div>
+            </section>
+
+            <!-- 历史记录 -->
+            <section class="drawer-section">
+                <h3>
+                    <i class="fas fa-history"></i> 历史记录
+                    <span class="badge" id="historyCount"></span>
+                    <span style="margin-left:auto">
+                        <button class="btn btn-ghost btn-sm" id="clearHistoryBtn"><i class="fas fa-trash"></i> 清空历史</button>
+                    </span>
+                </h3>
+                <div class="history-list" id="historyList"></div>
+                <div class="empty-state" id="historyEmpty">
+                    <i class="fas fa-folder-open"></i>
+                    <p>暂无历史记录，生成的图像会自动保存在这里</p>
+                </div>
+            </section>
+        </div>
+    </aside>
+
+    <!-- 图片查看灯箱 -->
+    <div class="lightbox" hidden id="lightbox">
+        <img alt="查看大图" id="lightboxImg">
+        <div class="lightbox-actions">
+            <button class="btn btn-primary btn-sm" id="lightboxDownload"><i class="fas fa-download"></i> 下载图片</button>
+            <button class="btn btn-ghost btn-sm" id="lightboxClose"><i class="fas fa-times"></i> 关闭</button>
+        </div>
+    </div>
+
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ==========================================================
+             * 常量配置
+             * ========================================================== */
+            const CONFIG = {
+                TIMEOUT: 180000,           // 请求超时（毫秒）
+                MAX_HISTORY: 30,           // 历史记录上限
+                MAX_PROMPT: 1000,          // 描述最大长度
+                SIZE_MIN: 256,
+                SIZE_MAX: 4096,
+                MAX_COUNT: 4
+            };
+
+            const LS = {
+                apiKey: 'ai_image_api_key',
+                apiUrl: 'ai_image_api_url',
+                model: 'ai_image_model',
+                width: 'ai_image_width',
+                height: 'ai_image_height',
+                prompt: 'ai_image_prompt',
+                negPrompt: 'ai_image_neg_prompt',
+                count: 'ai_image_count',
+                seed: 'ai_image_seed',
+                watermark: 'ai_image_watermark',
+                respFmt: 'ai_image_response_format',
+                theme: 'ai_image_theme',
+                history: 'ai_image_history'
+            };
+
+            /** 表单字段声明：id -> localStorage 键；change 表示使用 change 事件（下拉框）
+             *  注意：prompt 与负向提示词共用同一个输入框（主页小按钮切换模式），不在此声明，由 switchPromptMode 手动管理 */
+            const FIELDS = [
+                { id: 'apiKey', key: 'apiKey' },
+                { id: 'apiUrl', key: 'apiUrl' },
+                { id: 'model', key: 'model' },
+                { id: 'width', key: 'width' },
+                { id: 'height', key: 'height' },
+                { id: 'seed', key: 'seed' },
+                { id: 'count', key: 'count', change: true },
+                { id: 'responseFormat', key: 'respFmt', change: true }
+            ];
+
+            const INSPIRATIONS = [
+                '雨后，出现一道彩虹，飞过一群鸟儿',
+                '一只穿着宇航服的橘猫漂浮在空间站舷窗前，地球倒映在头盔上，电影级光影，8K超高清',
+                '水墨风格：远山如黛，一叶扁舟横渡江面，大面积留白，意境空灵',
+                '赛博朋克城市夜景，霓虹灯牌映在湿漉漉的街道上，一名撑伞少女的背影，雨夜氛围',
+                '微缩景观：一本摊开的书上生长着袖珍森林，小木屋与蘑菇点缀其间，晨雾缭绕',
+                '复古胶片风格的海边日落，冲浪者的剪影，颗粒感，暖色调',
+                '蒸汽波美学：希腊雕像、棕榈树与网格地平线，紫粉渐变天空',
+                '国潮插画：舞狮少年腾空跃起，金红配色，祥云纹样，喜庆热闹',
+                '极简线稿：一只猫蜷缩在窗台上晒太阳，单线勾勒，大量留白',
+                '史诗场景：巨龙盘绕雪山之巅，雷云翻滚，航拍视角，气势磅礴',
+                '治愈系插画：春日野餐布上摆满水果与蛋糕，草地上开满小花，明亮柔和',
+                '3D渲染：透明玻璃材质的机器人捧着一朵发光的水晶花，柔和棚拍灯光，C4D风格',
+                '黄昏时分的江南水乡，白墙黑瓦，乌篷船摇过石桥，水面波光粼粼',
+                '宇航员坐在月球边缘垂钓，鱼线垂向地球方向，超现实，梦幻配色'
+            ];
+
+            const HTTP_HINTS = {
+                400: '请求参数有误',
+                401: 'API Key 无效或已过期',
+                403: '没有访问该模型的权限',
+                404: 'API 地址或模型不存在',
+                408: '请求超时',
+                413: '图片体积过大',
+                429: '请求过于频繁或额度不足',
+                500: '服务端内部错误',
+                503: '服务暂时不可用'
+            };
+
+            const ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+            /** 一次性缓存所有需要操作的 DOM 节点 */
+            const el = {};
+            ['apiKey', 'apiUrl', 'model', 'prompt', 'promptLabel', 'promptCount', 'promptHint', 'width', 'height',
+             'count', 'seed', 'responseFormat', 'negModeBtn', 'inspireBtn', 'watermarkBtn', 'toggleKeyBtn',
+             'toggleKeyIcon', 'randomSeedBtn',
+             'sizePresets', 'settingsBtn', 'settingsDot', 'drawerClose', 'drawerMask', 'settingsDrawer',
+             'themeSwitch', 'copyCurrentPromptBtn', 'copyCurlBtn', 'exportBtn', 'importBtn',
+             'importFile', 'generateBtn', 'loadingIndicator', 'loadingTime', 'errorMessage', 'errorText',
+             'successMessage', 'successText', 'imageContainer', 'imageList', 'historyList', 'historyEmpty',
+             'historyCount', 'clearHistoryBtn', 'lightbox', 'lightboxImg', 'lightboxDownload', 'lightboxClose',
+             'toastContainer', 'year'
+            ].forEach(id => { el[id] = document.getElementById(id); });
+
+            const state = {
+                history: [],
+                lastResult: null,   // 当前展示的结果（含 images / prompt / 参数）
+                timer: null,        // 生成计时器
+                clearArmed: false,  // 清空历史的二次确认状态
+                promptMode: 'prompt', // 输入框当前模式：'prompt' 图像描述 | 'negative' 负向提示词
+                watermark: false    // AI 生成水印开关
+            };
+
+            /* ==========================================================
+             * 通用工具
+             * ========================================================== */
+            const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ESCAPE_MAP[c]);
+            const fmtTime = ts => new Date(ts).toLocaleString('zh-CN', { hour12: false });
+
+            /** localStorage 安全读写：配额超限或隐私模式下不中断交互 */
+            const lsGet = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+            const lsSet = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* 忽略写入失败 */ } };
+
+            /** 图片不可用时的占位内容 */
+            const missingHtml = text =>
+                '<div class="img-missing"><i class="fas fa-image-slash"></i><span>' + text + '</span></div>';
+            const MISSING_EXPIRED = missingHtml('图片加载失败<br>URL 可能已过期');
+            const MISSING_UNSAVED = missingHtml('图片数据未保存<br>（体积超出本地存储限制）');
+
+            /** 下载文件名：ai-image-<时间戳>-<序号>.png */
+            const fileNameFor = (result, img) => 'ai-image-' + result.time + '-' + (img.index + 1) + '.png';
+
+            /** 用占位节点替换加载失败的图片 */
+            function replaceWithMissing(img, html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                img.replaceWith(tmp.firstElementChild);
+            }
+
+            function toast(message, type) {
+                const node = document.createElement('div');
+                node.className = 'toast toast-' + (type || 'info');
+                node.textContent = message;
+                el.toastContainer.appendChild(node);
+                requestAnimationFrame(() => node.classList.add('show'));
+                setTimeout(() => {
+                    node.classList.remove('show');
+                    setTimeout(() => node.remove(), 350);
+                }, 2600);
+            }
+
+            function copyText(text, okMessage) {
+                const done = () => toast(okMessage || '已复制', 'success');
+                const fallback = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.cssText = 'position:fixed;opacity:0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    let ok = false;
+                    try { ok = document.execCommand('copy'); } catch (e) { /* 忽略 */ }
+                    ta.remove();
+                    ok ? done() : toast('复制失败，请手动复制', 'error');
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(fallback);
+                } else {
+                    fallback();
+                }
+            }
+
+            /* ==========================================================
+             * 主题
+             * ========================================================== */
+            function applyTheme(theme) {
+                const isLight = theme === 'light';
+                document.body.dataset.theme = theme;
+                el.themeSwitch.checked = !isLight;
+            }
+
+            /* ==========================================================
+             * 设置读写（由 FIELDS 声明驱动，避免多处重复）
+             * ========================================================== */
+            const saveField = f => lsSet(LS[f.key], el[f.id].value);
+            const saveAllFields = () => FIELDS.forEach(saveField);
+
+            function loadSettings() {
+                FIELDS.forEach(f => {
+                    const saved = lsGet(LS[f.key]);
+                    if (saved !== null) el[f.id].value = saved;
+                });
+                const savedPrompt = lsGet(LS.prompt);
+                if (savedPrompt !== null) el.prompt.value = savedPrompt;
+                setWatermark(lsGet(LS.watermark) === '1');
+                updatePromptCount();
+            }
+
+            /* ==========================================================
+             * 提示词输入框（描述 / 负向提示词共用，主页小按钮切换模式）
+             * ========================================================== */
+            function currentMaxLen() {
+                return state.promptMode === 'negative' ? 500 : CONFIG.MAX_PROMPT;
+            }
+
+            function updatePromptCount() {
+                el.promptCount.textContent = el.prompt.value.length + ' / ' + currentMaxLen();
+            }
+
+            /** 切换输入框模式：先把当前内容存回对应键，再载入另一模式的内容 */
+            function switchPromptMode(mode) {
+                if (mode === state.promptMode) return;
+                lsSet(state.promptMode === 'negative' ? LS.negPrompt : LS.prompt, el.prompt.value);
+                state.promptMode = mode;
+
+                const isNeg = mode === 'negative';
+                el.prompt.maxLength = isNeg ? 500 : CONFIG.MAX_PROMPT;
+                el.prompt.placeholder = isNeg
+                    ? '不希望出现的内容，留空则不发送，例如：模糊、低分辨率、畸变的手'
+                    : '描述您想要生成的图像，例如：雨后，出现一道彩虹，飞过一群鸟儿';
+                el.promptLabel.textContent = isNeg ? '负向提示词' : '图像描述';
+                el.promptHint.textContent = isNeg
+                    ? '负向提示词会随请求一起发送，留空则不发送'
+                    : 'Ctrl + Enter 可快速生成';
+                el.negModeBtn.classList.toggle('active', isNeg);
+                el.negModeBtn.title = isNeg ? '点击切回图像描述输入框' : '点击切换为负向提示词输入框';
+
+                el.prompt.value = lsGet(isNeg ? LS.negPrompt : LS.prompt) || '';
+                updatePromptCount();
+                el.prompt.focus();
+            }
+
+            function setPrompt(value) {
+                if (state.promptMode !== 'prompt') switchPromptMode('prompt');
+                el.prompt.value = value;
+                lsSet(LS.prompt, value);
+                updatePromptCount();
+                el.prompt.focus();
+            }
+
+            /** 水印开关：主页小按钮，状态持久化 */
+            function setWatermark(on) {
+                state.watermark = on;
+                lsSet(LS.watermark, on ? '1' : '0');
+                el.watermarkBtn.textContent = on ? '水印 开' : '水印 关';
+                el.watermarkBtn.classList.toggle('active', on);
+                el.watermarkBtn.title = 'AI 生成水印：当前已' + (on ? '开启' : '关闭');
+            }
+
+            function updateSizePresetActive() {
+                const w = el.width.value, h = el.height.value;
+                el.sizePresets.querySelectorAll('.chip').forEach(chip => {
+                    chip.classList.toggle('active', chip.dataset.w === w && chip.dataset.h === h);
+                });
+            }
+
+            /* ==========================================================
+             * 设置抽屉
+             * ========================================================== */
+            const openDrawer = () => {
+                el.settingsDrawer.classList.add('open');
+                el.drawerMask.classList.add('open');
+            };
+
+            const closeDrawer = () => {
+                el.settingsDrawer.classList.remove('open');
+                el.drawerMask.classList.remove('open');
+            };
+
+            /* ==========================================================
+             * 参数收集与校验
+             * ========================================================== */
+            function collectParams() {
+                // 描述与负向提示词共用输入框：当前模式的值在输入框里，另一模式的值已存 localStorage
+                const prompt = state.promptMode === 'negative'
+                    ? (lsGet(LS.prompt) || '') : el.prompt.value;
+                const negativePrompt = state.promptMode === 'negative'
+                    ? el.prompt.value : (lsGet(LS.negPrompt) || '');
+                return {
+                    apiKey: el.apiKey.value.trim(),
+                    apiUrl: el.apiUrl.value.trim(),
+                    model: el.model.value.trim(),
+                    prompt: prompt.trim(),
+                    negativePrompt: negativePrompt.trim(),
+                    width: parseInt(el.width.value, 10),
+                    height: parseInt(el.height.value, 10),
+                    count: parseInt(el.count.value, 10) || 1,
+                    seed: el.seed.value.trim(),
+                    watermark: state.watermark,
+                    responseFormat: el.responseFormat.value
+                };
+            }
+
+            function validateParams(p) {
+                if (!p.apiKey) return '请输入API Key';
+                if (!p.apiUrl) return '请输入API URL';
+                if (!/^https?:\/\//i.test(p.apiUrl)) return 'API URL 格式不正确，应以 http:// 或 https:// 开头';
+                if (!p.model) return '请输入模型名称';
+                if (!p.prompt) return '请输入图像描述';
+                if (isNaN(p.width) || isNaN(p.height)) return '图像尺寸必须为数字';
+                if (p.width < CONFIG.SIZE_MIN || p.width > CONFIG.SIZE_MAX ||
+                    p.height < CONFIG.SIZE_MIN || p.height > CONFIG.SIZE_MAX) {
+                    return '图像尺寸必须在 ' + CONFIG.SIZE_MIN + '×' + CONFIG.SIZE_MIN +
+                           ' 到 ' + CONFIG.SIZE_MAX + '×' + CONFIG.SIZE_MAX + ' 之间';
+                }
+                if (p.count < 1 || p.count > CONFIG.MAX_COUNT) return '生成数量必须在 1 ~ ' + CONFIG.MAX_COUNT + ' 之间';
+                if (p.seed && (!Number.isInteger(Number(p.seed)) || Number(p.seed) < 0)) {
+                    return '随机种子必须是非负整数';
+                }
+                return null;
+            }
+
+            /** 构造请求体：n / seed / negative_prompt 仅在有值时发送，避免不兼容的参数 */
+            function buildRequestBody(p) {
+                const body = {
+                    model: p.model,
+                    prompt: p.prompt,
+                    size: p.width + 'x' + p.height,
+                    stream: false,
+                    response_format: p.responseFormat,
+                    watermark: p.watermark
+                };
+                if (p.count > 1) body.n = p.count;
+                if (p.seed) body.seed = Number(p.seed);
+                if (p.negativePrompt) body.negative_prompt = p.negativePrompt;
+                return body;
+            }
+
+            /* ==========================================================
+             * 消息与加载状态
+             * ========================================================== */
+            const hideMessages = () => {
+                el.errorMessage.style.display = 'none';
+                el.successMessage.style.display = 'none';
+            };
+
+            function showError(message) {
+                el.errorText.textContent = message;
+                el.errorMessage.style.display = 'block';
+                el.successMessage.style.display = 'none';
+            }
+
+            function showSuccess(message) {
+                el.successText.textContent = message;
+                el.successMessage.style.display = 'block';
+                el.errorMessage.style.display = 'none';
+                setTimeout(() => { el.successMessage.style.display = 'none'; }, 4000);
+            }
+
+            function showLoading(show) {
+                if (show) {
+                    el.loadingIndicator.style.display = 'block';
+                    el.generateBtn.disabled = true;
+                    el.generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 生成中...';
+                    const start = Date.now();
+                    el.loadingTime.textContent = '0.0 秒';
+                    state.timer = setInterval(() => {
+                        el.loadingTime.textContent = ((Date.now() - start) / 1000).toFixed(1) + ' 秒';
+                    }, 100);
+                } else {
+                    el.loadingIndicator.style.display = 'none';
+                    el.generateBtn.disabled = false;
+                    el.generateBtn.innerHTML = '<i class="fas fa-magic"></i> 生成图像';
+                    clearInterval(state.timer);
+                }
+            }
+
+            /* ==========================================================
+             * API 响应解析
+             * ========================================================== */
+            /** 兼容多种响应结构：{data:[...]} / {images:[...]} / []；尺寸支持 "WxH" 字符串 */
+            function extractImages(data) {
+                let arr = [];
+                if (Array.isArray(data)) {
+                    arr = data;
+                } else if (data) {
+                    if (Array.isArray(data.data)) arr = data.data;
+                    else if (Array.isArray(data.images)) arr = data.images;
+                    else if (data.data && typeof data.data === 'object') arr = [data.data];
+                    else if (data.image) arr = [{ url: data.image }];
+                }
+
+                return arr.reduce((list, item) => {
+                    if (typeof item === 'string') { list.push({ url: item }); return list; }
+                    if (!item || typeof item !== 'object') return list;
+
+                    let url = item.url || item.image_url || item.uri || (item.image && item.image.url);
+                    let b64 = item.b64_json || item.b64 || item.base64 || (item.image && item.image.b64_json);
+                    let { width, height } = item;
+
+                    if ((!width || !height) && typeof item.size === 'string') {
+                        const m = item.size.match(/(\d+)\s*[x×*]\s*(\d+)/i);
+                        if (m) { width = parseInt(m[1], 10); height = parseInt(m[2], 10); }
+                    }
+                    if (!url && !b64) return list;
+                    if (b64 && b64.indexOf('data:') !== 0) b64 = 'data:image/png;base64,' + b64;
+
+                    list.push({ url, b64, width, height });
+                    return list;
+                }, []);
+            }
+
+            function parseApiError(status, text) {
+                let detail = (text || '').slice(0, 300);
+                try {
+                    const j = JSON.parse(text);
+                    detail = (j.error && j.error.message) || j.message || j.msg || detail;
+                } catch (e) { /* 非 JSON，保留原文 */ }
+                const hint = HTTP_HINTS[status] ? '（' + HTTP_HINTS[status] + '）' : '';
+                return 'HTTP ' + status + hint + (detail ? '：' + detail : '');
+            }
+
+            /* ==========================================================
+             * 生成图像
+             * ========================================================== */
+            async function generateImage() {
+                const p = collectParams();
+                const invalid = validateParams(p);
+                if (invalid) { showError(invalid); return; }
+
+                hideMessages();
+                showLoading(true);
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
+                const start = Date.now();
+
+                try {
+                    const response = await fetch(p.apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + p.apiKey
+                        },
+                        body: JSON.stringify(buildRequestBody(p)),
+                        signal: controller.signal
+                    });
+
+                    const text = await response.text();
+                    if (!response.ok) throw new Error(parseApiError(response.status, text));
+
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        throw new Error('API 返回的不是有效的 JSON 数据');
+                    }
+
+                    const rawImages = extractImages(data);
+                    if (!rawImages.length) {
+                        const apiMsg = (data && data.error && data.error.message) ||
+                                       (data && data.message) || (data && data.msg);
+                        throw new Error(apiMsg ? 'API 错误：' + apiMsg : 'API 响应中未找到图像数据');
+                    }
+
+                    const result = {
+                        id: 'r' + Date.now(),
+                        time: Date.now(),
+                        elapsed: ((Date.now() - start) / 1000).toFixed(1),
+                        prompt: p.prompt,
+                        negativePrompt: p.negativePrompt,
+                        model: p.model,
+                        apiUrl: p.apiUrl,
+                        width: p.width,
+                        height: p.height,
+                        seed: p.seed,
+                        watermark: p.watermark,
+                        responseFormat: p.responseFormat,
+                        images: rawImages.map((im, i) => ({
+                            index: i,
+                            src: im.b64 || im.url,
+                            isB64: !!im.b64,
+                            width: im.width || p.width,
+                            height: im.height || p.height
+                        }))
+                    };
+
+                    displayResult(result);
+                    addToHistory(result);
+                    showSuccess('图像生成成功！共 ' + result.images.length + ' 张，尺寸: ' +
+                                result.width + '×' + result.height + '，耗时 ' + result.elapsed + ' 秒');
+                } catch (err) {
+                    if (err.name === 'AbortError') {
+                        showError('请求超时（' + CONFIG.TIMEOUT / 1000 + ' 秒）。请稍后重试，或尝试降低图片尺寸与生成数量。');
+                    } else if (err instanceof TypeError) {
+                        showError('网络请求失败：无法连接 ' + p.apiUrl + '，请检查 API 地址或网络连接。');
+                    } else {
+                        showError('生成失败: ' + err.message);
+                    }
+                } finally {
+                    clearTimeout(timeoutId);
+                    showLoading(false);
+                }
+            }
+
+            /* ==========================================================
+             * 结果展示（沿用最初的「图片 + URL + 复制」形态）
+             * ========================================================== */
+            function imageBlockHtml(result, img) {
+                const media = img.src
+                    ? '<img class="generated-img" src="' + escapeHtml(img.src) + '" alt="生成的图像">'
+                    : MISSING_UNSAVED;
+                const title = '图像' + (result.images.length > 1 ? ' ' + (img.index + 1) : '') +
+                              (img.isB64 ? '（Base64 数据）' : 'URL');
+                return '<div class="image-block" data-index="' + img.index + '">' + media +
+                    '<div class="url-container">' +
+                        '<div class="url-title">' + title + '</div>' +
+                        '<div class="url-display">' +
+                            '<input type="text" class="url-input" readonly value="' + escapeHtml(img.src || '') + '">' +
+                            '<button class="btn btn-ghost btn-sm copy-btn" data-action="copy">复制</button>' +
+                            '<button class="btn-icon" data-action="download" title="下载图片"><i class="fas fa-download"></i></button>' +
+                        '</div>' +
+                    '</div></div>';
+            }
+
+            function displayResult(result) {
+                state.lastResult = result;
+                el.imageContainer.style.display = 'block';
+                el.imageList.innerHTML = result.images.map(img => imageBlockHtml(result, img)).join('');
+            }
+
+            /** 复制 URL 并短暂切换按钮状态 */
+            function copyImageUrl(btn, url) {
+                copyText(url, '图片地址已复制');
+                btn.textContent = '已复制';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '复制';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }
+
+            /* 图片加载失败（如 URL 过期）时替换为占位提示；error 不冒泡，需捕获阶段 */
+            function bindImgError(container, useThumbIcon) {
+                container.addEventListener('error', e => {
+                    const img = e.target;
+                    if (!img || img.tagName !== 'IMG') return;
+                    if (useThumbIcon) {
+                        const icon = document.createElement('i');
+                        icon.className = 'fas fa-image-slash';
+                        img.replaceWith(icon);
+                    } else {
+                        replaceWithMissing(img, MISSING_EXPIRED);
+                    }
+                }, true);
+            }
+
+            /* ==========================================================
+             * 图片下载
+             * ========================================================== */
+            async function downloadImage(src, filename) {
+                if (!src) { toast('图片不可用', 'error'); return; }
+                try {
+                    const resp = await fetch(src, { mode: 'cors' });
+                    if (!resp.ok) throw new Error('fetch failed');
+                    const url = URL.createObjectURL(await resp.blob());
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename || ('ai-image-' + Date.now() + '.png');
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                    toast('已开始下载', 'success');
+                } catch (e) {
+                    window.open(src, '_blank');
+                    toast('无法直接下载（可能受跨域限制），已在新标签页打开，请右键保存', 'info');
+                }
+            }
+
+            /* ==========================================================
+             * 历史记录
+             * ========================================================== */
+            function loadHistory() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(LS.history) || '[]');
+                    state.history = Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    state.history = [];
+                }
+            }
+
+            /** 写入历史；配额不足时优先丢弃最早的 Base64 数据，其次移除最旧记录 */
+            function persistHistory() {
+                const stripOldestB64 = () => {
+                    for (let i = state.history.length - 1; i >= 0; i--) {
+                        const img = state.history[i].images.find(im => im.isB64 && im.src);
+                        if (img) { img.src = ''; return true; }
+                    }
+                    return false;
+                };
+
+                for (let attempt = 0; attempt < 60; attempt++) {
+                    try {
+                        localStorage.setItem(LS.history, JSON.stringify(state.history));
+                        return;
+                    } catch (e) {
+                        if (!stripOldestB64()) {
+                            if (!state.history.length) return;
+                            state.history.shift();
+                        }
+                    }
+                }
+            }
+
+            function addToHistory(result) {
+                state.history.unshift({
+                    id: result.id,
+                    time: result.time,
+                    prompt: result.prompt,
+                    negativePrompt: result.negativePrompt,
+                    model: result.model,
+                    apiUrl: result.apiUrl,
+                    width: result.width,
+                    height: result.height,
+                    seed: result.seed,
+                    watermark: result.watermark,
+                    responseFormat: result.responseFormat,
+                    images: result.images.map(im => ({
+                        index: im.index, src: im.src, isB64: im.isB64, width: im.width, height: im.height
+                    }))
+                });
+                if (state.history.length > CONFIG.MAX_HISTORY) state.history.length = CONFIG.MAX_HISTORY;
+                persistHistory();
+                renderHistory();
+            }
+
+            function renderHistory() {
+                el.historyCount.textContent = state.history.length ? '（' + state.history.length + '）' : '';
+                el.settingsDot.hidden = state.history.length === 0;
+                el.historyEmpty.style.display = state.history.length ? 'none' : 'block';
+                el.historyList.innerHTML = state.history.map(h => {
+                    const thumb = h.images && h.images[0];
+                    return '<div class="history-item" data-id="' + h.id + '">' +
+                        '<div class="history-thumb">' +
+                            (thumb && thumb.src
+                                ? '<img src="' + escapeHtml(thumb.src) + '" alt="" loading="lazy">'
+                                : '<i class="fas fa-image"></i>') +
+                        '</div>' +
+                        '<div class="history-info">' +
+                            '<div class="history-prompt" title="' + escapeHtml(h.prompt) + '">' +
+                                escapeHtml(h.prompt || '（无描述）') +
+                            '</div>' +
+                            '<div class="history-meta">' + escapeHtml(h.model) + ' · ' + h.width + '×' + h.height +
+                                (h.images.length > 1 ? ' · ' + h.images.length + '张' : '') + ' · ' + fmtTime(h.time) +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="history-actions">' +
+                            '<button class="btn btn-ghost btn-sm" data-action="restore" title="载入该次参数与结果">' +
+                                '<i class="fas fa-upload"></i> 载入</button>' +
+                            '<button class="btn btn-ghost btn-sm btn-danger" data-action="delete" title="删除该记录">' +
+                                '<i class="fas fa-trash"></i></button>' +
+                        '</div></div>';
+                }).join('');
+            }
+
+            /** 载入历史：回填表单并展示当时的图片（历史项结构与 result 一致） */
+            function restoreHistory(id) {
+                const item = state.history.find(h => h.id === id);
+                if (!item) return;
+
+                el.apiUrl.value = item.apiUrl || '';
+                el.model.value = item.model || '';
+                el.width.value = item.width;
+                el.height.value = item.height;
+                el.count.value = String(item.images.length || 1);
+                el.seed.value = item.seed || '';
+                setWatermark(!!item.watermark);
+                el.responseFormat.value = item.responseFormat || 'url';
+                lsSet(LS.prompt, item.prompt || '');
+                lsSet(LS.negPrompt, item.negativePrompt || '');
+                el.prompt.value = state.promptMode === 'negative'
+                    ? (item.negativePrompt || '') : (item.prompt || '');
+                saveAllFields();
+
+                updatePromptCount();
+                updateSizePresetActive();
+                displayResult(item);
+                closeDrawer();
+                toast('已载入历史参数，可直接重新生成', 'success');
+            }
+
+            function deleteHistory(id) {
+                state.history = state.history.filter(h => h.id !== id);
+                persistHistory();
+                renderHistory();
+                toast('已删除该条记录', 'success');
+            }
+
+            /** 清空历史：按钮二次点击确认，3 秒无操作自动复位 */
+            function handleClearHistory() {
+                const btn = el.clearHistoryBtn;
+                const reset = () => {
+                    btn.innerHTML = '<i class="fas fa-trash"></i> 清空历史';
+                    btn.classList.remove('btn-danger');
+                    state.clearArmed = false;
+                };
+
+                if (!state.history.length) { toast('历史记录已为空', 'info'); return; }
+                if (!state.clearArmed) {
+                    state.clearArmed = true;
+                    btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 再次点击确认清空';
+                    btn.classList.add('btn-danger');
+                    setTimeout(() => { if (state.clearArmed) reset(); }, 3000);
+                    return;
+                }
+                state.history = [];
+                reset();
+                persistHistory();
+                renderHistory();
+                toast('历史记录已清空', 'success');
+            }
+
+            /* ==========================================================
+             * 配置导出 / 导入 / 调试
+             * ========================================================== */
+            function exportConfig() {
+                const config = {
+                    name: 'AI文生图配置',
+                    version: 3,
+                    exportedAt: new Date().toISOString(),
+                    settings: collectParams()
+                };
+                const url = URL.createObjectURL(
+                    new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' })
+                );
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'ai-image-config.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+                toast('配置已导出（包含 API Key，请妥善保管）', 'success');
+            }
+
+            function importConfig(file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const cfg = JSON.parse(reader.result);
+                        const s = cfg.settings || cfg;
+                        Object.keys(s).forEach(k => {
+                            if (k === 'watermark') { setWatermark(!!s[k]); return; }
+                            if (k === 'negativePrompt') {
+                                lsSet(LS.negPrompt, String(s[k] || ''));
+                                if (state.promptMode === 'negative') {
+                                    el.prompt.value = String(s[k] || '');
+                                    updatePromptCount();
+                                }
+                                return;
+                            }
+                            if (k === 'prompt') {
+                                el.prompt.value = String(s[k] || '');
+                                lsSet(LS.prompt, el.prompt.value);
+                                if (state.promptMode === 'prompt') updatePromptCount();
+                                return;
+                            }
+                            if (!(k in el) || s[k] === null || typeof s[k] === 'object') return;
+                            el[k].value = s[k];
+                        });
+                        saveAllFields();
+
+                        updatePromptCount();
+                        updateSizePresetActive();
+                        toast('配置导入成功', 'success');
+                    } catch (e) {
+                        toast('配置文件解析失败，请检查文件格式', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            function copyCurl() {
+                const p = collectParams();
+                if (!p.apiKey || !p.apiUrl) { toast('请先填写 API Key 和 API URL', 'error'); return; }
+                const curl = 'curl -X POST "' + p.apiUrl + '" \\\n' +
+                    '  -H "Content-Type: application/json" \\\n' +
+                    '  -H "Authorization: Bearer ' + p.apiKey + '" \\\n' +
+                    "  -d '" + JSON.stringify(buildRequestBody(p)) + "'";
+                copyText(curl, '请求命令已复制到剪贴板');
+            }
+
+            /* ==========================================================
+             * 灯箱
+             * ========================================================== */
+            function openLightbox(src) {
+                el.lightboxImg.src = src;
+                el.lightbox.hidden = false;
+                el.lightboxDownload.onclick = () => downloadImage(src, 'ai-image-' + Date.now() + '.png');
+            }
+
+            const closeLightbox = () => {
+                el.lightbox.hidden = true;
+                el.lightboxImg.src = '';
+            };
+
+            /* ==========================================================
+             * 事件绑定
+             * ========================================================== */
+            function bindEvents() {
+                // 设置抽屉
+                el.settingsBtn.addEventListener('click', openDrawer);
+                el.drawerClose.addEventListener('click', closeDrawer);
+                el.drawerMask.addEventListener('click', closeDrawer);
+
+                // 主题
+                el.themeSwitch.addEventListener('change', function () {
+                    const theme = this.checked ? 'dark' : 'light';
+                    applyTheme(theme);
+                    localStorage.setItem(LS.theme, theme);
+                });
+
+                // 字段自动保存
+                FIELDS.forEach(f => {
+                    el[f.id].addEventListener(f.change ? 'change' : 'input', () => saveField(f));
+                });
+
+                // 描述输入框：按当前模式保存到对应键（描述 / 负向提示词）
+                el.prompt.addEventListener('input', () => {
+                    updatePromptCount();
+                    lsSet(state.promptMode === 'negative' ? LS.negPrompt : LS.prompt, el.prompt.value);
+                });
+
+                // 负面 / 灵感 / 水印 便利小按钮（主页）
+                el.negModeBtn.addEventListener('click', () => {
+                    switchPromptMode(state.promptMode === 'negative' ? 'prompt' : 'negative');
+                });
+                el.inspireBtn.addEventListener('click', () => {
+                    setPrompt(INSPIRATIONS[Math.floor(Math.random() * INSPIRATIONS.length)]);
+                    toast('已填入随机灵感，可继续修改', 'success');
+                });
+                el.watermarkBtn.addEventListener('click', () => {
+                    setWatermark(!state.watermark);
+                    toast('AI 生成水印已' + (state.watermark ? '开启' : '关闭'), 'info');
+                });
+
+                el.copyCurrentPromptBtn.addEventListener('click', () => {
+                    const v = el.prompt.value.trim();
+                    const isNeg = state.promptMode === 'negative';
+                    if (!v) { toast((isNeg ? '负向提示词' : '描述') + '为空，无可复制', 'error'); return; }
+                    copyText(v, (isNeg ? '负向提示词' : '描述') + '已复制');
+                });
+
+                // API Key 显隐
+                el.toggleKeyBtn.addEventListener('click', () => {
+                    const shown = el.apiKey.type === 'text';
+                    el.apiKey.type = shown ? 'password' : 'text';
+                    el.toggleKeyIcon.className = shown ? 'fas fa-eye' : 'fas fa-eye-slash';
+                });
+
+                // 尺寸预设
+                el.sizePresets.querySelectorAll('.chip').forEach(chip => {
+                    chip.addEventListener('click', () => {
+                        el.width.value = chip.dataset.w;
+                        el.height.value = chip.dataset.h;
+                        saveField({ id: 'width', key: 'width' });
+                        saveField({ id: 'height', key: 'height' });
+                        updateSizePresetActive();
+                    });
+                });
+                el.width.addEventListener('input', updateSizePresetActive);
+                el.height.addEventListener('input', updateSizePresetActive);
+
+                el.randomSeedBtn.addEventListener('click', () => {
+                    const seed = Math.floor(Math.random() * 4294967295);
+                    el.seed.value = seed;
+                    saveField({ id: 'seed', key: 'seed' });
+                    toast('已生成随机种子：' + seed, 'success');
+                });
+
+                // 生成
+                el.generateBtn.addEventListener('click', generateImage);
+
+                // 结果图片操作
+                el.imageList.addEventListener('click', e => {
+                    const block = e.target.closest('.image-block');
+                    if (!block || !state.lastResult) return;
+                    const img = state.lastResult.images[Number(block.dataset.index)];
+                    if (!img) return;
+
+                    const btn = e.target.closest('button[data-action]');
+                    if (!btn) {
+                        if (img.src) openLightbox(img.src);
+                        return;
+                    }
+                    if (btn.dataset.action === 'copy') {
+                        img.src ? copyImageUrl(btn, img.src) : toast('该图片数据未保存，无法复制', 'error');
+                    } else if (btn.dataset.action === 'download') {
+                        downloadImage(img.src, fileNameFor(state.lastResult, img));
+                    }
+                });
+
+                // 历史记录
+                el.historyList.addEventListener('click', e => {
+                    const btn = e.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const id = btn.closest('.history-item').dataset.id;
+                    btn.dataset.action === 'restore' ? restoreHistory(id) : deleteHistory(id);
+                });
+                el.clearHistoryBtn.addEventListener('click', handleClearHistory);
+
+                // 配置导入导出 / 调试
+                el.exportBtn.addEventListener('click', exportConfig);
+                el.importBtn.addEventListener('click', () => el.importFile.click());
+                el.importFile.addEventListener('change', function () {
+                    const file = this.files && this.files[0];
+                    if (file) importConfig(file);
+                    this.value = '';
+                });
+                el.copyCurlBtn.addEventListener('click', copyCurl);
+
+                // 灯箱：点击背景或关闭按钮退出
+                el.lightbox.addEventListener('click', e => {
+                    if (e.target === el.lightbox || e.target.closest('#lightboxClose')) closeLightbox();
+                });
+
+                // 快捷键
+                document.addEventListener('keydown', e => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        generateImage();
+                    }
+                    if (e.key === 'Escape') {
+                        closeLightbox();
+                        closeDrawer();
+                    }
+                });
+            }
+
+            /* ==========================================================
+             * 初始化
+             * ========================================================== */
+            applyTheme(localStorage.getItem(LS.theme) || 'dark');
+            loadSettings();
+            bindEvents();
+            bindImgError(el.imageList, false);
+            bindImgError(el.historyList, true);
+            updatePromptCount();
+            updateSizePresetActive();
+            loadHistory();
+            renderHistory();
+            el.year.textContent = new Date().getFullYear();
+        })();
+    </script>
+      </div>
           <div class="ws-bar-r">
             <button class="btn ws-refresh" id="wsRefresh">刷新</button>
           </div>
@@ -2268,12 +4142,13 @@ const CONFIG = {
      想写"改了配置"就写"改了配置"，别写改成什么。 */
   log: [
     {
-      date: '2026.10.05',
-      title: '把星际战甲的世界状态搬进工具箱',
-      tags: ['新功能', '踩坑 5 个'],
+      date: '2026.10.06',
+      title: '工具箱换血：世界状态换成 AI 文生图',
+      tags: ['新功能', '重构'],
       body: [
-        '一直想在手机上随时看一眼突击是什么、裂缝还有哪些。找了一圈接口，能用的没几个——好几个一请求就是 403，机房 IP 直接被拦在外面。最后挑中一个开源中文译名表 + 一个能跨域的世界状态源，把八个模块一次做齐：虚空裂缝、突击、平原昼夜、Baro、入侵、午夜电波、警报，还有 Darvo 特惠。',
-        '排版按"手机单列打底、越宽越加列"的思路做，三档断点。裂缝那张卡条目最多，横着排双栏之后高度从 1748px 压到 988px，终于不像一根长面条了。'
+        '把原来占着工具箱一个格子的星际战甲世界状态换成了 AI 文生图。世界状态那个功能数据源不太稳，好几个接口一请求就是 403，机房 IP 直接被拦在外面，与其天天修不如换个更实用的。',
+        '文生图这块是拿一个成熟的独立程序改的，不是从零写。主要工作量在"塞进去"——原来的 CSS 变量和主页撞了五个，类名撞了六个，ID 撞了一个。全部加了作用域前缀，把 :root 改成 #tool-aiimg，类名统一加前缀，JS 里的 getElementById 改成容器内查询。改完之后主页其他地方一点没受影响。',
+        '功能保留了原版的全部：API Key 管理、提示词输入（支持负向提示词）、尺寸预设、生成数量、随机种子、水印开关、历史记录、灯箱查看、配置导入导出。默认接的是火山方舟的豆包 Seedream 4.5，也可以换成任何 OpenAI 兼容的接口。'
       ]
     },
     {
@@ -3165,7 +5040,7 @@ document.querySelectorAll('.tab').forEach(t =>
   t.addEventListener('click', () => switchTab(t.dataset.tab)));
 
 /* ═══════════ 工具页：卡牌 → 子界面 ═══════════ */
-const TOOL_VIEWS = ['cipher','notes','todos','qrcode','codec','json','timestamp','color','text','worldstate'];
+const TOOL_VIEWS = ['cipher','notes','todos','qrcode','codec','json','timestamp','color','text','aiimg'];
 function showTool(id){
   const home = $('#toolHome');
   if (home) home.style.display = id ? 'none' : '';
@@ -3173,762 +5048,942 @@ function showTool(id){
     const el = $('#tool-' + v);
     if (el) el.hidden = (v !== id);
   });
-  /* 进「世界状态」就拉一次最新数据（主人要求每次打开都是最新的） */
-  if (id === 'worldstate') wsLoad();
-  else wsStopTimers();
+  /* 进「AI 文生图」不需要额外初始化，JS 在页面加载时已就绪 */
 }
 document.querySelectorAll('.tcard').forEach(c =>
   c.addEventListener('click', () => showTool(c.dataset.tool)));
 document.querySelectorAll('[data-back]').forEach(b =>
   b.addEventListener('click', () => showTool(null)));
 
-/* ═══════════════════════════════════════════════════════════════
-   星际战甲 · 世界状态
-   ---------------------------------------------------------------
-   数据源（两个都实测支持跨域，前端可直连）：
-     1) https://api.tenno.tools/worldstate/pc     —— 实时世界状态
-     2) jsDelivr 上的 KingPrimes/DataSource       —— 官方中文译名表
-   两个是并发拉的；中文表挂了不影响主数据（降级显示英文）。
+(function () {
+            'use strict';
 
-   ⚠️ 命名约定：翻译表里的 key 一律用小写英文，查的时候 toLowerCase()。
-   ═══════════════════════════════════════════════════════════════ */
+            const scope = '#tool-aiimg';
 
-const WS_API = 'https://api.tenno.tools/worldstate/pc';
-const WS_ZH_URL = 'https://cdn.jsdelivr.net/gh/KingPrimes/DataSource/warframe/translation.json';
-/* 备用 CDN：主站被墙时自动切 */
-const WS_ZH_MIRRORS = [
-  WS_ZH_URL,
-  'https://jsd.onmicrosoft.cn/gh/KingPrimes/DataSource/warframe/translation.json',
-  'https://testingcf.jsdelivr.net/gh/KingPrimes/DataSource/warframe/translation.json',
-];
+            /* ==========================================================
+             * 常量配置
+             * ========================================================== */
+            const CONFIG = {
+                TIMEOUT: 180000,           // 请求超时（毫秒）
+                MAX_HISTORY: 30,           // 历史记录上限
+                MAX_PROMPT: 1000,          // 描述最大长度
+                SIZE_MIN: 256,
+                SIZE_MAX: 4096,
+                MAX_COUNT: 4
+            };
 
-/* ---- 中文对照表 ----
-   官方词条（translation.json）里查得到的，运行时从 CDN 补；
-   查不到的（派系名、Omnia、Baro 等）在下面这张小表里兜底。
-   ⚠️ Baro Ki'Teer 按主人要求保留英文，不翻。 */
-const WS_ZH_FALLBACK = {
-  // 平原昼夜的状态词（官方表里没有，搜索「白天」「温暖」得能命中）
-  'day': '白天', 'night': '夜晚', 'warm': '温暖', 'cold': '寒冷',
-  // 派系
-  'grineer': '克隆尼', 'corpus': '科普斯', 'infestation': '感染体',
-  'infested': '感染体', 'corrupted': '堕落者', 'murmur': '低语者',
-  'orokin': '奥罗金', 'sentient': '灵煞', 'narmer': '合一众',
-  'stalker': '死灵', 'tenno': '天诺',
-  // 纪元
-  'omnia': '全能',
-  // 地名
-  'höllvania': '霍瓦尼亚', 'hollvania': '霍瓦尼亚',
-  // 任务类型（官方词条里没有的）
-  'sortie': '突击', 'fissure': '虚空裂缝', 'invasion': '入侵',
-  'archon hunt': '执行官猎杀', 'steel path': '钢铁之路',
-  'nightmare': '噩梦', 'alert': '警报', 'nightwave': '午夜电波',
-  'void storm': '九重天', 'voidstorm': '九重天', 'skirmish': '前哨战',
-  'daily': '每日', 'weekly': '每周', 'steel': '钢铁', 'hard': '钢铁',
-  'sanctuary onslaught': '圣殿突袭', 'elite sanctuary onslaught': '精英圣殿突袭',
-  // 平原
-  'cetus': '希图斯', 'fortuna': '福尔图娜', 'necralisk': '殁世幽都',
-  'cambion drift': '魔胎之境', 'zariman': '扎里曼号',
-  'earth': '地球', 'venus': '金星', 'deimos': '火卫二',
-};
+            const LS = {
+                apiKey: 'ai_image_api_key',
+                apiUrl: 'ai_image_api_url',
+                model: 'ai_image_model',
+                width: 'ai_image_width',
+                height: 'ai_image_height',
+                prompt: 'ai_image_prompt',
+                negPrompt: 'ai_image_neg_prompt',
+                count: 'ai_image_count',
+                seed: 'ai_image_seed',
+                watermark: 'ai_image_watermark',
+                respFmt: 'ai_image_response_format',
+                theme: 'ai_image_theme',
+                history: 'ai_image_history'
+            };
 
-/* ---- 长句兜底：短语表 ----
-   为什么需要这张表？因为官方中文表(translation.json)是**整句精确匹配**的，
-   而午夜电波/警报的文案经常跟官方词条差一两个字，一差就查不到：
-     "Complete 8 zones in Elite Sanctuary Onslaught"  vs 官方 "…zones of …"
-     "Survive for over 20 minutes in Kuva survival"   vs 官方只有 30/60 分钟版
-   ⚠️ 顺序有意义：长的放前面，先替换掉长短语再处理短词，
-      否则 "Kuva survival" 会被拆成 Kuva + survival 分别替换。 */
-const WS_PHRASES = [
-  ['elite sanctuary onslaught', '精英圣殿突袭'],
-  ['sanctuary onslaught',       '圣殿突袭'],
-  ['kuva survival',             '赤毒生存'],
-  ['kuva fortress',             '赤毒要塞'],
-  ['orb vallis',                '奥布山谷'],
-  ['cambion drift',             '魔胎之境'],
-  ['k-drive race',              'K式悬浮板竞速'],
-  ['k-drive',                   'K式悬浮板'],
-  ['life support',              '维生装置'],
-  ['primary weapon',            '主要武器'],
-  ['eximus enemies',            '卓越者'],
-  ['energy orbs',               '能量球'],
-  ['viral damage',              '病毒伤害'],
-  ['eximus',                    '卓越者'],
-  /* 星球和地名：句子里的 Venus/Deimos 得能翻出来 */
-  ['cambion drift on deimos',   '火卫二魔胎之境'],
-  ['orb vallis on venus',       '金星的奥布山谷'],
-  ['venus', '金星'], ['deimos', '火卫二'], ['earth', '地球'],
-  ['mars', '火星'], ['lua', '月球'], ['void', '虚空'],
-  ['jupiter', '木星'], ['saturn', '土星'], ['neptune', '海王星'],
-  ['pluto', '冥王星'], ['mercury', '水星'], ['ceres', '谷神星'],
-  ['eris', '阋神星'], ['sedna', '赛德娜'], ['uranus', '天王星'],
-  ['europa', '欧罗巴'], ['phobos', '火卫一'],
-];
+            /** 表单字段声明：id -> localStorage 键；change 表示使用 change 事件（下拉框）
+             *  注意：prompt 与负向提示词共用同一个输入框（主页小按钮切换模式），不在此声明，由 switchPromptMode 手动管理 */
+            const FIELDS = [
+                { id: 'apiKey', key: 'apiKey' },
+                { id: 'apiUrl', key: 'apiUrl' },
+                { id: 'model', key: 'model' },
+                { id: 'width', key: 'width' },
+                { id: 'height', key: 'height' },
+                { id: 'seed', key: 'seed' },
+                { id: 'count', key: 'count', change: true },
+                { id: 'responseFormat', key: 'respFmt', change: true }
+            ];
 
-/* 词表：整句查不到时按词逐个查。
-   只收录"确定不会译错"的词——拿不准的宁可留英文，也别瞎翻。 */
-const WS_WORDS = {
-  'kill': '击杀', 'complete': '完成', 'survive': '生存', 'pick up': '拾取',
-  'defeat': '击败', 'collect': '收集', 'use': '使用', 'find': '找到',
-  'scan': '扫描', 'craft': '制造', 'equip': '装备', 'play': '进行',
-  'enemies': '敌人', 'enemy': '敌人', 'missions': '任务', 'mission': '任务',
-  'zones': '个区域', 'zone': '个区域', 'waves': '波', 'wave': '波',
-  'minutes': '分钟', 'minute': '分钟', 'hours': '小时', 'hour': '小时',
-  'seconds': '秒', 'orbs': '能量球', 'orb': '能量球',
-  'with': '使用', 'without': '不使用', 'using': '使用',
-  'over': '超过', 'more than': '超过', 'at least': '至少',
-  'in': '·', 'on': '·', 'of': '的', 'while': '时', 'during': '期间',
-  'primary': '主要', 'secondary': '次要', 'melee': '近战',
-  'weapon': '武器', 'weapons': '武器', 'warframe': '战甲', 'companion': '同伴',
-  'racing': '竞速', 'race': '竞速', 'riding': '骑乘',
-  'playing': '游玩', 'defense': '防御', 'survival': '生存',
-  'of over': '超过', 'and': '和', 'or': '或', 'any': '任意', 'all': '全部',
-  'conclave': '武形秘仪', 'simaris': '西马里斯的', 'cephalon': '中枢',
-  /* 冠词/介词：中文里没有对应物，直接删掉最干净 */
-  'the': '', 'a': '', 'an': '', 'for': '', 'to': '', 'at': '', 'by': '',
-};
+            const INSPIRATIONS = [
+                '雨后，出现一道彩虹，飞过一群鸟儿',
+                '一只穿着宇航服的橘猫漂浮在空间站舷窗前，地球倒映在头盔上，电影级光影，8K超高清',
+                '水墨风格：远山如黛，一叶扁舟横渡江面，大面积留白，意境空灵',
+                '赛博朋克城市夜景，霓虹灯牌映在湿漉漉的街道上，一名撑伞少女的背影，雨夜氛围',
+                '微缩景观：一本摊开的书上生长着袖珍森林，小木屋与蘑菇点缀其间，晨雾缭绕',
+                '复古胶片风格的海边日落，冲浪者的剪影，颗粒感，暖色调',
+                '蒸汽波美学：希腊雕像、棕榈树与网格地平线，紫粉渐变天空',
+                '国潮插画：舞狮少年腾空跃起，金红配色，祥云纹样，喜庆热闹',
+                '极简线稿：一只猫蜷缩在窗台上晒太阳，单线勾勒，大量留白',
+                '史诗场景：巨龙盘绕雪山之巅，雷云翻滚，航拍视角，气势磅礴',
+                '治愈系插画：春日野餐布上摆满水果与蛋糕，草地上开满小花，明亮柔和',
+                '3D渲染：透明玻璃材质的机器人捧着一朵发光的水晶花，柔和棚拍灯光，C4D风格',
+                '黄昏时分的江南水乡，白墙黑瓦，乌篷船摇过石桥，水面波光粼粼',
+                '宇航员坐在月球边缘垂钓，鱼线垂向地球方向，超现实，梦幻配色'
+            ];
 
-/* 警报奖励的前缀：这几个是活动/主题名，官方表里常缺 */
-const WS_PREFIX_ZH = {
-  'conquera': '征服者',
-};
+            const HTTP_HINTS = {
+                400: '请求参数有误',
+                401: 'API Key 无效或已过期',
+                403: '没有访问该模型的权限',
+                404: 'API 地址或模型不存在',
+                408: '请求超时',
+                413: '图片体积过大',
+                429: '请求过于频繁或额度不足',
+                500: '服务端内部错误',
+                503: '服务暂时不可用'
+            };
 
-/* 物品名尾巴：官方表里这几个词单独查得到，但组合起来查不到。
-   "Conquera Kuaka Floof" = 征服者 + 库阿卡 + 玩偶 */
-const WS_TAIL_ZH = {
-  'floof': '玩偶', 'floofs': '玩偶',
-  'kuaka': '库阿卡', 'sawgaw': '锯鸫', 'virmink': '维尔明克',
-  'condroc': '秃鹫', 'pobber': '波伯', 'bolarola': '博拉罗拉',
-  'horrasque': '恐棘兽', 'stover': '斯托弗',
-};
+            const ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
-/* 星球名：把接口的 "Sedna/Naga" 拆成 [星球, 节点] 分别翻 */
-const WS_PLANETS = {
-  'mercury': '水星', 'venus': '金星', 'earth': '地球', 'mars': '火星',
-  'phobos': '火卫一', 'deimos': '火卫二', 'ceres': '谷神星',
-  'jupiter': '木星', 'europa': '欧罗巴', 'saturn': '土星',
-  'uranus': '天王星', 'neptune': '海王星', 'pluto': '冥王星',
-  'sedna': '赛德娜', 'eris': '阋神星', 'void': '虚空', 'lua': '月球',
-  'kuva fortress': '赤毒要塞', 'zariman': '扎里曼号',
-  'h�llvania': '霍瓦尼亚', 'hollvania': '霍瓦尼亚',
-  'veil': '面纱比邻星域', 'neptune proxima': '海王星比邻星域',
-};
+            /** 一次性缓存所有需要操作的 DOM 节点 */
+            const el = {};
+            ['apiKey', 'apiUrl', 'model', 'prompt', 'promptLabel', 'promptCount', 'promptHint', 'width', 'height',
+             'count', 'seed', 'responseFormat', 'negModeBtn', 'inspireBtn', 'watermarkBtn', 'toggleKeyBtn',
+             'toggleKeyIcon', 'randomSeedBtn',
+             'sizePresets', 'settingsBtn', 'settingsDot', 'drawerClose', 'drawerMask', 'settingsDrawer',
+             'themeSwitch', 'copyCurrentPromptBtn', 'copyCurlBtn', 'exportBtn', 'importBtn',
+             'importFile', 'generateBtn', 'loadingIndicator', 'loadingTime', 'errorMessage', 'errorText',
+             'successMessage', 'successText', 'imageContainer', 'imageList', 'historyList', 'historyEmpty',
+             'historyCount', 'clearHistoryBtn', 'lightbox', 'lightboxImg', 'lightboxDownload', 'lightboxClose',
+             'toastContainer', 'year'
+            ].forEach(id => { el[id] = document.querySelector(scope + ' #' + id); });
 
-let wsZn = {};            /* 运行时合并后的对照表 */
-let wsData = null;        /* 最近一次拿到的原始数据 */
-let wsTimers = [];        /* 所有倒计时定时器，切走工具时要清掉 */
-let wsLoading = false;
+            const state = {
+                history: [],
+                lastResult: null,   // 当前展示的结果（含 images / prompt / 参数）
+                timer: null,        // 生成计时器
+                clearArmed: false,  // 清空历史的二次确认状态
+                promptMode: 'prompt', // 输入框当前模式：'prompt' 图像描述 | 'negative' 负向提示词
+                watermark: false    // AI 生成水印开关
+            };
 
-/* 翻译：先查官方词条，再查本地兜底表，都没有就原样返回 */
-function wsT(s){
-  if (!s) return '';
-  const k = String(s).toLowerCase();
-  return wsZn[k] || WS_ZH_FALLBACK[k] || s;
-}
+            /* ==========================================================
+             * 通用工具
+             * ========================================================== */
+            const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ESCAPE_MAP[c]);
+            const fmtTime = ts => new Date(ts).toLocaleString('zh-CN', { hour12: false });
 
-/* ---- 长句翻译（午夜电波 / 警报奖励这类整句文案）----
-   三级降级，命中越靠前质量越好：
-     ① 整句查官方表      → "使用病毒伤害击杀150名敌人"（最好）
-     ② 短语表替换长词组  → 先把 "Elite Sanctuary Onslaught" 整体换掉
-     ③ 剩下的按词逐个查  → 拼成"完成8个区域·精英圣殿突袭"
-   全都查不到就返回原文，不硬翻。
-   ⚠️ 只有当三级下来"至少换掉一个词"时才算成功，否则不如保持英文原句。 */
-function wsTSentence(s){
-  if (!s) return '';
-  const raw = String(s).trim();
-  const low = raw.toLowerCase();
+            /** localStorage 安全读写：配额超限或隐私模式下不中断交互 */
+            const lsGet = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+            const lsSet = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* 忽略写入失败 */ } };
 
-  /* ① 整句命中（官方表里同样按小写索引） */
-  const whole = wsZn[low] || WS_ZH_FALLBACK[low];
-  if (whole) return whole;
+            /** 图片不可用时的占位内容 */
+            const missingHtml = text =>
+                '<div class="img-missing"><i class="fas fa-image-slash"></i><span>' + text + '</span></div>';
+            const MISSING_EXPIRED = missingHtml('图片加载失败<br>URL 可能已过期');
+            const MISSING_UNSAVED = missingHtml('图片数据未保存<br>（体积超出本地存储限制）');
 
-  /* ② 短语表：用占位符替换，避免短语内部被后面按词替换时拆散 */
-  let text = raw;
-  const holds = [];
-  WS_PHRASES.forEach(([en, cn]) => {
-    const re = new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-    text = text.replace(re, () => {
-      holds.push(cn);
-      return '\u0000' + (holds.length - 1) + '\u0000';
-    });
-  });
+            /** 下载文件名：ai-image-<时间戳>-<序号>.png */
+            const fileNameFor = (result, img) => 'ai-image-' + result.time + '-' + (img.index + 1) + '.png';
 
-  /* ③ 剩下按词查。长的词先试（"pick up" 要优先于 "up"） */
-  const words = Object.keys(WS_WORDS).sort((a, b) => b.length - a.length);
-  let changed = holds.length > 0;
-  words.forEach(en => {
-    const re = new RegExp('\\b' + en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
-    text = text.replace(re, () => { changed = true; return WS_WORDS[en]; });
-  });
+            /** 用占位节点替换加载失败的图片 */
+            function replaceWithMissing(img, html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                img.replaceWith(tmp.firstElementChild);
+            }
 
-  /* 还原占位符 */
-  text = text.replace(/\u0000(\d+)\u0000/g, (_, i) => holds[+i]);
+            function toast(message, type) {
+                const node = document.createElement('div');
+                node.className = 'toast toast-' + (type || 'info');
+                node.textContent = message;
+                el.toastContainer.appendChild(node);
+                requestAnimationFrame(() => node.classList.add('show'));
+                setTimeout(() => {
+                    node.classList.remove('show');
+                    setTimeout(() => node.remove(), 350);
+                }, 2600);
+            }
 
-  if (!changed) return raw;                 /* 一个词都没翻，保持原文 */
-  /* 清理（顺序有讲究）：
-     1. · 两侧统一成 " · "
-     2. "和/或" 这类连接词前后补空格，别粘在名词上
-     3. 拉丁字母/数字 与中文之间补空格（读起来舒服）
-     4. 收尾压缩。⚠️ 不要做"中文之间去空格"——那会把第 2 步刚加的空格吃掉 */
-  return text.replace(/\s*·\s*/g, ' · ')
-             .replace(/([\u4e00-\u9fa5])(和|或|及)(?=[\u4e00-\u9fa5])/g, '$1 $2 ')
-             .replace(/([\u4e00-\u9fa5])([A-Za-z0-9])/g, '$1 $2')
-             .replace(/([A-Za-z0-9])([\u4e00-\u9fa5])/g, '$1 $2')
-             .replace(/\s{2,}/g, ' ')
-             .trim();
-}
+            function copyText(text, okMessage) {
+                const done = () => toast(okMessage || '已复制', 'success');
+                const fallback = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.cssText = 'position:fixed;opacity:0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    let ok = false;
+                    try { ok = document.execCommand('copy'); } catch (e) { /* 忽略 */ }
+                    ta.remove();
+                    ok ? done() : toast('复制失败，请手动复制', 'error');
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(fallback);
+                } else {
+                    fallback();
+                }
+            }
 
-/* 物品名兜底：Conquera Kuaka Floof 这种"活动前缀 + 物品名"结构。
-   前缀查本地小表，物品名照常走 wsT（Floof → 玩偶 官方表里有）。 */
-function wsItemName(s){
-  if (!s) return '';
-  const raw = String(s).trim();
-  const hit = wsT(raw);
-  if (hit !== raw) return hit;              /* 整名查到了，直接用 */
+            /* ==========================================================
+             * 主题
+             * ========================================================== */
+            function applyTheme(theme) {
+                const isLight = theme === 'light';
+                document.querySelector(scope).dataset.theme = theme;
+                el.themeSwitch.checked = !isLight;
+            }
 
-  const parts = raw.split(/\s+/);
-  if (parts.length < 2) return wsTSentence(raw);
+            /* ==========================================================
+             * 设置读写（由 FIELDS 声明驱动，避免多处重复）
+             * ========================================================== */
+            const saveField = f => lsSet(LS[f.key], el[f.id].value);
+            const saveAllFields = () => FIELDS.forEach(saveField);
 
-  /* ① 逐词翻：每个词先查活动前缀 → 官方表 → 物品尾巴表
-        例："Conquera Kuaka Floof" → 征服者 库阿卡 玩偶
-        只要有超过一半的词翻出来了就认为成功（剩下的保持英文） */
-  let ok = 0;
-  const out = parts.map(w => {
-    const k = w.toLowerCase();
-    if (WS_PREFIX_ZH[k]) { ok++; return WS_PREFIX_ZH[k]; }
-    if (WS_TAIL_ZH[k])   { ok++; return WS_TAIL_ZH[k]; }
-    const t = wsT(w);
-    if (t !== w) { ok++; return t; }
-    return w;
-  });
-  if (ok >= 2 || (ok === parts.length && ok > 0)) return out.join(' ');
+            function loadSettings() {
+                FIELDS.forEach(f => {
+                    const saved = lsGet(LS[f.key]);
+                    if (saved !== null) el[f.id].value = saved;
+                });
+                const savedPrompt = lsGet(LS.prompt);
+                if (savedPrompt !== null) el.prompt.value = savedPrompt;
+                setWatermark(lsGet(LS.watermark) === '1');
+                updatePromptCount();
+            }
 
-  /* ② 逐词不成，退回整句降级（能翻多少算多少） */
-  return wsTSentence(raw);
-}
+            /* ==========================================================
+             * 提示词输入框（描述 / 负向提示词共用，主页小按钮切换模式）
+             * ========================================================== */
+            function currentMaxLen() {
+                return state.promptMode === 'negative' ? 500 : CONFIG.MAX_PROMPT;
+            }
 
-/* 地点："Sedna/Naga" → 主标题「赛德娜 / 娜迦」+ 副标题「Sedna/Naga」 */
-function wsPlaceParts(loc){
-  if (!loc) return { cn: '', en: '' };
-  const i = loc.indexOf('/');
-  if (i < 0){
-    const cn = wsT(loc);
-    return { cn: cn, en: cn === loc ? '' : loc };
-  }
-  const sys = loc.slice(0, i), node = loc.slice(i + 1);
-  const sysCn = WS_PLANETS[sys.toLowerCase()] || sys;
-  const nodeCn = WS_ZH_FALLBACK[node.toLowerCase()] || wsZn[node.toLowerCase()];
-  return {
-    cn: nodeCn ? sysCn + ' / ' + nodeCn : sysCn,
-    en: loc,
-  };
-}
-/* 给需要单行字符串的地方用（比如搜索索引） */
-function wsPlace(loc){
-  const p = wsPlaceParts(loc);
-  return p.cn + (p.en ? '　' + p.en : '');
-}
+            function updatePromptCount() {
+                el.promptCount.textContent = el.prompt.value.length + ' / ' + currentMaxLen();
+            }
 
-/* ---- 时间工具 ---- */
-function wsSec(t){ return typeof t === 'number' ? t : (t ? Date.parse(t) / 1000 : 0); }
-function wsFmtSec(sec){
-  if (sec <= 0) return '已结束';
-  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
-        m = Math.floor(sec % 3600 / 60), s = Math.floor(sec % 60);
-  if (d > 0) return d + '天 ' + h + '小时';
-  if (h > 0) return h + '小时 ' + m + '分';
-  return m + '分 ' + s + '秒';
-}
-function wsFmtClock(ts){
-  const t = wsSec(ts);
-  if (!t) return '';
-  const d = new Date(t * 1000);
-  const p = n => String(n).padStart(2, '0');
-  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes());
-}
+            /** 切换输入框模式：先把当前内容存回对应键，再载入另一模式的内容 */
+            function switchPromptMode(mode) {
+                if (mode === state.promptMode) return;
+                lsSet(state.promptMode === 'negative' ? LS.negPrompt : LS.prompt, el.prompt.value);
+                state.promptMode = mode;
 
-/* ---- 网络 ---- */
-async function wsFetchJSON(url, timeout){
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), timeout || 15000);
-  try{
-    const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return await r.json();
-  } finally { clearTimeout(timer); }
-}
+                const isNeg = mode === 'negative';
+                el.prompt.maxLength = isNeg ? 500 : CONFIG.MAX_PROMPT;
+                el.prompt.placeholder = isNeg
+                    ? '不希望出现的内容，留空则不发送，例如：模糊、低分辨率、畸变的手'
+                    : '描述您想要生成的图像，例如：雨后，出现一道彩虹，飞过一群鸟儿';
+                el.promptLabel.textContent = isNeg ? '负向提示词' : '图像描述';
+                el.promptHint.textContent = isNeg
+                    ? '负向提示词会随请求一起发送，留空则不发送'
+                    : 'Ctrl + Enter 可快速生成';
+                el.negModeBtn.classList.toggle('active', isNeg);
+                el.negModeBtn.title = isNeg ? '点击切回图像描述输入框' : '点击切换为负向提示词输入框';
 
-/* 中文表按顺序试镜像，第一个成功就用 */
-async function wsLoadZh(){
-  for (const u of WS_ZH_MIRRORS){
-    try{
-      const arr = await wsFetchJSON(u, 20000);
-      if (!Array.isArray(arr)) continue;
-      const m = {};
-      arr.forEach(it => {
-        const en = (it && it.en || '').trim().toLowerCase();
-        const cn = (it && it.cn || '').trim();
-        if (en && cn && !m[en]) m[en] = cn;
-      });
-      if (Object.keys(m).length < 100) continue;
-      wsZn = m;
-      return true;
-    }catch(e){ /* 换下一个镜像 */ }
-  }
-  return false;
-}
+                el.prompt.value = lsGet(isNeg ? LS.negPrompt : LS.prompt) || '';
+                updatePromptCount();
+                el.prompt.focus();
+            }
 
-/* ═══ 主流程 ═══ */
-async function wsLoad(force){
-  if (wsLoading) return;
-  wsLoading = true;
-  wsStopTimers();
+            function setPrompt(value) {
+                if (state.promptMode !== 'prompt') switchPromptMode('prompt');
+                el.prompt.value = value;
+                lsSet(LS.prompt, value);
+                updatePromptCount();
+                el.prompt.focus();
+            }
 
-  const dot = $('#wsDot'), tEl = $('#wsUpdated'), body = $('#wsBody');
-  if (dot){ dot.className = 'ws-dot load'; }
-  if (tEl) tEl.textContent = '正在拉取…';
-  if (body && !wsData) body.innerHTML = '<p class="ws-empty">正在拉取世界状态…</p>';
+            /** 水印开关：主页小按钮，状态持久化 */
+            function setWatermark(on) {
+                state.watermark = on;
+                lsSet(LS.watermark, on ? '1' : '0');
+                el.watermarkBtn.textContent = on ? '水印 开' : '水印 关';
+                el.watermarkBtn.classList.toggle('active', on);
+                el.watermarkBtn.title = 'AI 生成水印：当前已' + (on ? '开启' : '关闭');
+            }
 
-  try{
-    /* 中文表只在第一次拉；主数据每次都拉最新 */
-    const needZh = Object.keys(wsZn).length === 0;
-    const jobs = [wsFetchJSON(WS_API, 20000)];
-    if (needZh) jobs.push(wsLoadZh());
+            function updateSizePresetActive() {
+                const w = el.width.value, h = el.height.value;
+                el.sizePresets.querySelectorAll('.chip').forEach(chip => {
+                    chip.classList.toggle('active', chip.dataset.w === w && chip.dataset.h === h);
+                });
+            }
 
-    const [data, zhOk] = await Promise.all(jobs);
-    if (!data || !data.time){
-      throw new Error('返回的数据不完整');
-    }
-    wsData = data;
-    wsZhOk = needZh ? !!zhOk : wsZhOk;
+            /* ==========================================================
+             * 设置抽屉
+             * ========================================================== */
+            const openDrawer = () => {
+                el.settingsDrawer.classList.add('open');
+                el.drawerMask.classList.add('open');
+            };
 
-    if (dot) dot.className = 'ws-dot live';
-    if (tEl){
-      tEl.textContent = '更新于 ' + wsFmtClock(data.time) +
-        (wsZhOk ? '　·　中文译名已加载' : '　·　中文译名未加载，显示原文');
-    }
-    wsRender();
-  }catch(err){
-    if (dot) dot.className = 'ws-dot err';
-    if (tEl) tEl.textContent = '拉取失败：' + (err.message || err);
-    if (body && !wsData){
-      body.innerHTML = '<p class="ws-empty">世界状态没拉到 😢<br>' +
-        escHtml(err.message || String(err)) +
-        '<br><br>可能是网络问题，点上面的「刷新」再试一次。</p>';
-    } else if (wsData){
-      toast('刷新失败，还显示上次的数据');
-    }
-  }finally{
-    wsLoading = false;
-  }
-}
-let wsZhOk = false;
+            const closeDrawer = () => {
+                el.settingsDrawer.classList.remove('open');
+                el.drawerMask.classList.remove('open');
+            };
 
-/* ═══ 渲染 ═══ */
-const WS_MODULES = [
-  { key:'fissure',   ico:'🌀', title:'虚空裂缝',   wide:true },
-  { key:'sortie',    ico:'🎯', title:'突击任务' },
-  { key:'cycle',     ico:'🌗', title:'平原昼夜' },
-  { key:'voidtrader',ico:'🛒', title:"Baro Ki'Teer" },
-  { key:'invasion',  ico:'⚔️', title:'入侵进度' },
-  { key:'nightwave', ico:'📻', title:'午夜电波' },
-  { key:'alert',     ico:'🔔', title:'警报任务' },
-  { key:'misc',      ico:'🧩', title:'其他' },
-];
+            /* ==========================================================
+             * 参数收集与校验
+             * ========================================================== */
+            function collectParams() {
+                // 描述与负向提示词共用输入框：当前模式的值在输入框里，另一模式的值已存 localStorage
+                const prompt = state.promptMode === 'negative'
+                    ? (lsGet(LS.prompt) || '') : el.prompt.value;
+                const negativePrompt = state.promptMode === 'negative'
+                    ? el.prompt.value : (lsGet(LS.negPrompt) || '');
+                return {
+                    apiKey: el.apiKey.value.trim(),
+                    apiUrl: el.apiUrl.value.trim(),
+                    model: el.model.value.trim(),
+                    prompt: prompt.trim(),
+                    negativePrompt: negativePrompt.trim(),
+                    width: parseInt(el.width.value, 10),
+                    height: parseInt(el.height.value, 10),
+                    count: parseInt(el.count.value, 10) || 1,
+                    seed: el.seed.value.trim(),
+                    watermark: state.watermark,
+                    responseFormat: el.responseFormat.value
+                };
+            }
 
-function wsRender(){
-  const wrap = $('#wsBody');
-  if (!wrap || !wsData) return;
-  const kw = ($('#wsSearch') && $('#wsSearch').value || '').trim().toLowerCase();
+            function validateParams(p) {
+                if (!p.apiKey) return '请输入API Key';
+                if (!p.apiUrl) return '请输入API URL';
+                if (!/^https?:\/\//i.test(p.apiUrl)) return 'API URL 格式不正确，应以 http:// 或 https:// 开头';
+                if (!p.model) return '请输入模型名称';
+                if (!p.prompt) return '请输入图像描述';
+                if (isNaN(p.width) || isNaN(p.height)) return '图像尺寸必须为数字';
+                if (p.width < CONFIG.SIZE_MIN || p.width > CONFIG.SIZE_MAX ||
+                    p.height < CONFIG.SIZE_MIN || p.height > CONFIG.SIZE_MAX) {
+                    return '图像尺寸必须在 ' + CONFIG.SIZE_MIN + '×' + CONFIG.SIZE_MIN +
+                           ' 到 ' + CONFIG.SIZE_MAX + '×' + CONFIG.SIZE_MAX + ' 之间';
+                }
+                if (p.count < 1 || p.count > CONFIG.MAX_COUNT) return '生成数量必须在 1 ~ ' + CONFIG.MAX_COUNT + ' 之间';
+                if (p.seed && (!Number.isInteger(Number(p.seed)) || Number(p.seed) < 0)) {
+                    return '随机种子必须是非负整数';
+                }
+                return null;
+            }
 
-  const html = WS_MODULES.map(m => wsCardHtml(m, kw)).filter(Boolean).join('');
-  wrap.innerHTML = html || '<p class="ws-noresult">没有匹配的条目</p>';
+            /** 构造请求体：n / seed / negative_prompt 仅在有值时发送，避免不兼容的参数 */
+            function buildRequestBody(p) {
+                const body = {
+                    model: p.model,
+                    prompt: p.prompt,
+                    size: p.width + 'x' + p.height,
+                    stream: false,
+                    response_format: p.responseFormat,
+                    watermark: p.watermark
+                };
+                if (p.count > 1) body.n = p.count;
+                if (p.seed) body.seed = Number(p.seed);
+                if (p.negativePrompt) body.negative_prompt = p.negativePrompt;
+                return body;
+            }
 
-  /* 默认展开前两个（裂缝、突击）——最常看的 */
-  ['fissure','sortie'].forEach(k => {
-    const c = wrap.querySelector('.ws-card[data-k="' + k + '"]');
-    if (c) c.classList.add('open');
-  });
+            /* ==========================================================
+             * 消息与加载状态
+             * ========================================================== */
+            const hideMessages = () => {
+                el.errorMessage.style.display = 'none';
+                el.successMessage.style.display = 'none';
+            };
 
-  /* 折叠交互：点标题栏展开/收起 */
-  wrap.querySelectorAll('.ws-card .ws-head').forEach(h => {
-    h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
-  });
+            function showError(message) {
+                el.errorText.textContent = message;
+                el.errorMessage.style.display = 'block';
+                el.successMessage.style.display = 'none';
+            }
 
-  wsStartTimers();
-}
+            function showSuccess(message) {
+                el.successText.textContent = message;
+                el.successMessage.style.display = 'block';
+                el.errorMessage.style.display = 'none';
+                setTimeout(() => { el.successMessage.style.display = 'none'; }, 4000);
+            }
 
-/* 每个模块的卡片外壳 + 内容 */
-/* 搜索命中判定：对「整行要显示出去的文字」做匹配。
-   为什么不匹配原始字段？因为原始字段是英文（faction=Grineer），
-   用户搜「克隆尼」时根本命中不了；反过来 chip 里的「钢铁」也没有对应的英文源。
-   所以 WS_FILTER 在渲染每个条目时把「实际会显示的文字」收集起来，最后统一判一次。 */
-let WS_FILTER = null;
+            function showLoading(show) {
+                if (show) {
+                    el.loadingIndicator.style.display = 'block';
+                    el.generateBtn.disabled = true;
+                    el.generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 生成中...';
+                    const start = Date.now();
+                    el.loadingTime.textContent = '0.0 秒';
+                    state.timer = setInterval(() => {
+                        el.loadingTime.textContent = ((Date.now() - start) / 1000).toFixed(1) + ' 秒';
+                    }, 100);
+                } else {
+                    el.loadingIndicator.style.display = 'none';
+                    el.generateBtn.disabled = false;
+                    el.generateBtn.innerHTML = '<i class="fas fa-magic"></i> 生成图像';
+                    clearInterval(state.timer);
+                }
+            }
 
-function wsCardHtml(m, kw){
-  WS_FILTER = kw ? { kw, hit: false } : null;
-  const inner = wsModuleBody(m.key);
-  if (!inner) return '';                       /* 没数据 -> 整张卡不出现 */
-  const matched = WS_FILTER ? WS_FILTER.hit : false;
-  WS_FILTER = null;
-  /* 搜索时：这张卡一条都没命中就整张藏起来，不出空壳。 */
-  if (kw && !matched) return '';
-  const n = inner.count;
-  const zero = n === 0 ? ' zero' : '';
-  return '<div class="ws-card' + (m.wide ? ' wide' : '') + '" data-k="' + m.key + '">' +
-    '<div class="ws-head">' +
-      '<span class="ws-ico">' + m.ico + '</span>' +
-      '<span class="ws-title">' + escHtml(m.title) + '</span>' +
-      '<span class="ws-n' + zero + '">' + n + '</span>' +
-      '<span class="ws-arrow">▶</span>' +
-    '</div>' +
-    '<div class="ws-inner">' + inner.html + '</div>' +
-  '</div>';
-}
+            /* ==========================================================
+             * API 响应解析
+             * ========================================================== */
+            /** 兼容多种响应结构：{data:[...]} / {images:[...]} / []；尺寸支持 "WxH" 字符串 */
+            function extractImages(data) {
+                let arr = [];
+                if (Array.isArray(data)) {
+                    arr = data;
+                } else if (data) {
+                    if (Array.isArray(data.data)) arr = data.data;
+                    else if (Array.isArray(data.images)) arr = data.images;
+                    else if (data.data && typeof data.data === 'object') arr = [data.data];
+                    else if (data.image) arr = [{ url: data.image }];
+                }
 
-/* 一条数据两行：第一行名字（中文大 + 英文小），第二行标签/倒计时 */
-function wsItem(name, en, chips, timer, timerSoon){
-  /* 搜索索引：名字 + 英文 + 所有标签文字 + 格式化的倒计时 */
-  wsMark(name);
-  wsMark(en);
-  (chips || []).forEach(c => { if (c) wsMark(c[0]); });
-  if (timer) wsMark(wsFmtSec(wsSec(timer) - Math.floor(Date.now() / 1000)));
-  let h = '<div class="ws-item"><div class="ws-row1">' +
-    '<span class="ws-name">' + escHtml(name) + '</span>';
-  if (en && en !== name) h += '<span class="ws-en">' + escHtml(en) + '</span>';
-  h += '</div>';
-  if ((chips && chips.length) || timer){
-    h += '<div class="ws-row2">';
-    (chips || []).forEach(c => {
-      if (!c || !c[0]) return;
-      h += '<span class="ws-chip' + (c[2] ? ' hot' : '') + '">' + escHtml(c[0]) + '</span>';
-    });
-    if (timer) h += '<span class="ws-timer' + (timerSoon ? ' soon' : '') +
-      '" data-end="' + timer + '">--:--</span>';
-    h += '</div>';
-  }
-  return h + '</div>';
-}
-/* 给当前搜索串喂一段「会显示出去的文字」 */
-function wsMark(s){
-  if (!WS_FILTER || WS_FILTER.hit || !s) return;
-  if (String(s).toLowerCase().indexOf(WS_FILTER.kw) >= 0) WS_FILTER.hit = true;
-}
-/* 非 wsItem 的自定义条目（平原昼夜 / 入侵 / 九重天）走这个收集关键字 */
-function wsMarkRaw(s){ wsMark(s); }
+                return arr.reduce((list, item) => {
+                    if (typeof item === 'string') { list.push({ url: item }); return list; }
+                    if (!item || typeof item !== 'object') return list;
 
-/* 传入 location 字符串的便捷版：自动拆中英 */
-function wsItemPlace(loc, chips, timer, timerSoon){
-  const p = wsPlaceParts(loc);
-  return wsItem(p.cn, p.en, chips, timer, timerSoon);
-}
+                    let url = item.url || item.image_url || item.uri || (item.image && item.image.url);
+                    let b64 = item.b64_json || item.b64 || item.base64 || (item.image && item.image.b64_json);
+                    let { width, height } = item;
 
-/* ---- 各模块内容 ----
-   搜索不再在这里过滤：这里只负责把「该显示的东西」吐出来，
-   wsItem / wsMarkRaw 在生成的同时就把文字喂给 WS_FILTER，
-   最后由 wsCardHtml 看这一整张卡有没有命中。
-   好处：中文标签（钢铁/每日/温暖）天生就能搜，不用手工维护索引串。 */
-function wsModuleBody(key){
-  const d = wsData || {};
-  let html = '', count = 0;
+                    if ((!width || !height) && typeof item.size === 'string') {
+                        const m = item.size.match(/(\d+)\s*[x×*]\s*(\d+)/i);
+                        if (m) { width = parseInt(m[1], 10); height = parseInt(m[2], 10); }
+                    }
+                    if (!url && !b64) return list;
+                    if (b64 && b64.indexOf('data:') !== 0) b64 = 'data:image/png;base64,' + b64;
 
-  if (key === 'fissure'){
-    const arr = (d.fissures && d.fissures.data) || [];
-    count = arr.length;
-    /* 按纪元分组：古纪→前纪→中纪→后纪→安魂→全能 */
-    const order = ['Lith','Meso','Neo','Axi','Requiem','Omnia'];
-    const byTier = {};
-    arr.forEach(f => {
-      const t = f.tier || '其他';
-      (byTier[t] = byTier[t] || []).push(f);
-    });
-    order.concat(Object.keys(byTier).filter(t => order.indexOf(t) < 0))
-      .forEach(t => {
-        const list = byTier[t];
-        if (!list || !list.length) return;
-        const cn = wsT(t);
-        /* 纪元分组头也要进搜索索引（搜「后纪」得把整组带出来） */
-        wsMarkRaw(cn); wsMarkRaw(t);
-        html += '<div class="ws-tier"><b>' + escHtml(cn) + '</b>' +
-          (cn === t ? '' : '<span style="opacity:.7;font-weight:400">' + escHtml(t) + '</span>') +
-          '<span style="margin-left:auto;opacity:.7">' + list.length + ' 个</span></div>';
-        list.sort((a, b) => wsSec(a.end) - wsSec(b.end)).forEach(f => {
-          const chips = [[wsT(f.missionType), '', false]];
-          if (f.hard) chips.push(['钢铁', '', true]);
-          chips.push([wsT(f.faction), '', false]);
-          html += wsItemPlace(f.location, chips, wsSec(f.end), false);
-        });
-      });
-  }
+                    list.push({ url, b64, width, height });
+                    return list;
+                }, []);
+            }
 
-  else if (key === 'sortie'){
-    const arr = (d.sorties && d.sorties.data) || [];
-    count = arr.length;
-    arr.forEach(s => {
-      /* 字段实测：{ missionType, modifier, location }
-         modifier 是"武器限制/辐射灾害"这类任务条件文字，不是等级，别当等级解析。 */
-      const jobs = s.missions || s.variants || [];
-      if (jobs.length){
-        jobs.forEach((j, i) => {
-          const mt = wsT(j.missionType || j.type);
-          const place = wsPlaceParts(j.location || j.node);
-          const chips = [[place.cn], [mt]];
-          if (j.modifier) chips.push([j.modifier]);
-          html += wsItem('第 ' + (i + 1) + ' 关　' + mt, j.missionType || j.type,
-            chips, i === 0 ? wsSec(s.end) : 0);
-        });
-      }
-      /* 突击首领。bossName 本身就是英文专名，不加副标题免得重复。 */
-      html += wsItem('突击首领　' + wsT(s.bossName), '',
-        [[wsT(s.faction) + ' 阵营'], ['共 ' + jobs.length + ' 关']],
-        jobs.length ? 0 : wsSec(s.end));
-      /* 奖励池（只列前 8 个，免得刷屏） */
-      const pool = [];
-      (s.rewards || []).forEach(r => {
-        (Array.isArray(r) ? r : [r]).forEach(x => {
-          if (x && x.name) pool.push(x);
-        });
-      });
-      if (pool.length){
-        html += '<div class="ws-rew">' + pool.slice(0, 10).map(x => {
-          const nm = wsT(x.name);
-          wsMarkRaw(nm);
-          const pct = x.chance ? (x.chance * 100).toFixed(2) + '%' : '';
-          return '<span><b>' + escHtml(nm) + '</b>' + (pct ? '<em>' + pct + '</em>' : '') + '</span>';
-        }).join('') + '</div>';
-      }
-    });
-  }
+            function parseApiError(status, text) {
+                let detail = (text || '').slice(0, 300);
+                try {
+                    const j = JSON.parse(text);
+                    detail = (j.error && j.error.message) || j.message || j.msg || detail;
+                } catch (e) { /* 非 JSON，保留原文 */ }
+                const hint = HTTP_HINTS[status] ? '（' + HTTP_HINTS[status] + '）' : '';
+                return 'HTTP ' + status + hint + (detail ? '：' + detail : '');
+            }
 
-  else if (key === 'cycle'){
-    const arr = (d.daynight && d.daynight.data) || [];
-    count = arr.length;
-    const LABEL = { cetus: ['希图斯 · 夜灵平野', 'Cetus'], fortuna: ['福尔图娜 · 奥布山谷', 'Fortuna'],
-                    earth: ['地球', 'Earth'], cambion: ['殁世幽都 · 魔胎之境', 'Cambion Drift'],
-                    zariman: ['扎里曼号', 'Zariman'], duviri: ['双衍王境', 'Duviri'] };
-    arr.forEach(c => {
-      const L = LABEL[c.id] || [c.id, c.id];
-      /* 算当前处于白天还是夜晚 */
-      const now = Math.floor(Date.now() / 1000);
-      const el = now - wsSec(c.start);
-      const p = c.length > 0 ? (el % c.length) : 0;
-      const isDay = p >= (c.dayStart || 0) && p < (c.dayEnd || c.length);
-      const status = L[0].indexOf('福尔图娜') >= 0
-        ? (isDay ? '温暖' : '寒冷') : (isDay ? '白天' : '夜晚');
-      const ico = isDay ? '☀️' : '🌙';
-      /* 距离下次切换还剩多久 */
-      let left;
-      if (isDay) left = (c.dayEnd || c.length) - p;
-      else left = (c.length - p) + (c.dayStart || 0);
-      wsMarkRaw(L[0]); wsMarkRaw(L[1]); wsMarkRaw(status);
-      html += '<div class="ws-cycle">' +
-        '<span class="ws-cycle-ico">' + ico + '</span>' +
-        '<div class="ws-cycle-b">' +
-          '<div class="ws-cycle-t">' + escHtml(L[0]) + '　<em style="font-style:normal;color:var(--accent)">' + status + '</em></div>' +
-          '<div class="ws-cycle-s">' + escHtml(L[1]) + '　·　' +
-            (isDay ? '距天黑' : '距天亮') + ' <span class="ws-timer" data-end="' +
-            Math.floor(now + left) + '">--:--</span></div>' +
-        '</div></div>';
-    });
-  }
+            /* ==========================================================
+             * 生成图像
+             * ========================================================== */
+            async function generateImage() {
+                const p = collectParams();
+                const invalid = validateParams(p);
+                if (invalid) { showError(invalid); return; }
 
-  else if (key === 'voidtrader'){
-    const arr = (d.voidtraders && d.voidtraders.data) || [];
-    count = arr.length;
-    arr.forEach(v => {
-      const now = Math.floor(Date.now() / 1000);
-      const active = v.active || (now >= wsSec(v.start) && now < wsSec(v.end));
-      const place = wsPlaceParts(v.location);
-      /* Baro Ki'Teer 按主人要求保留英文，不翻 */
-      const chips = [[active ? '已到达' : '未到达', '', active],
-                     [place.cn, place.en],
-                     [(active ? '离开' : '到达') + '　' + wsFmtClock(active ? v.end : v.start)]];
-      wsMarkRaw('虚空商人');
-      html += wsItem("Baro Ki'Teer", v.name || '', chips,
-        active ? wsSec(v.end) : wsSec(v.start));
-    });
-  }
+                hideMessages();
+                showLoading(true);
 
-  else if (key === 'invasion'){
-    const arr = (d.invasions && d.invasions.data) || [];
-    count = arr.length;
-    arr.forEach(v => {
-      const loc = v.location || '';
-      const score = v.score || 0, goal = v.endScore || Math.abs(score) * 2 || 1;
-      const pct = Math.min(100, Math.round(Math.abs(score) / goal * 100));
-      const win = score > 0;
-      const p = wsPlaceParts(loc);
-      const atk = v.attacker && (v.attacker.faction || v.attacker);
-      const def = v.defender && (v.defender.faction || v.defender);
-      wsMarkRaw(p.cn); wsMarkRaw(p.en);
-      wsMarkRaw(win ? '进攻方领先' : '防守方领先');
-      wsMarkRaw(wsT(atk)); wsMarkRaw(wsT(def)); wsMarkRaw('入侵');
-      html += '<div class="ws-item">' +
-        '<div class="ws-row1"><span class="ws-name">' + escHtml(p.cn) + '</span>' +
-          (p.en ? '<span class="ws-en">' + escHtml(p.en) + '</span>' : '') + '</div>' +
-        '<div class="ws-prog"><i class="' + (win ? 'win' : 'lose') + '" style="width:' + pct + '%"></i></div>' +
-        '<div class="ws-prog-l">' +
-          '<span>' + (win ? '进攻方领先' : '防守方领先') + '</span>' +
-          '<span>' + pct + '%　' + Math.abs(score).toLocaleString() + ' / ' + goal.toLocaleString() + '</span>' +
-        '</div></div>';
-    });
-  }
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), CONFIG.TIMEOUT);
+                const start = Date.now();
 
-  else if (key === 'nightwave'){
-    const arr = (d.challenges && d.challenges.data) || [];
-    count = arr.length;
-    arr.forEach(se => {
-      (se.challenges || []).forEach(c => {
-        const desc = (c.description || c.title || '').trim();
-        /* 三级降级翻译（整句 → 短语 → 逐词），见 wsTSentence 的注释。
-           界面显示中文，副标题保留英文原文。 */
-        const cn = wsTSentence(desc);
-        /* ⚠️ DE 偶尔会漏配文案，接口里甩过来的是内部代码（如
-           "SeasonWeeklyCompleteRace"、"Unknown challenge"）。
-           这种东西翻不出来，原文摆给用户看也很莫名 —— 换成一句人话，
-           把原始代码降级成副标题，方便对不上时能回头查。
-           判定：出现 Unknown / 全驼峰无空格 / 已知的内部代码词。 */
-        const isCode = /unknown/i.test(desc)
-                       || /^[A-Za-z]+([A-Z][a-z]+)+$/.test(desc)
-                       || /^(season|weekly|daily|challenge)[A-Za-z]*$/i.test(desc);
-        if (isCode){
-          html += wsItem('午夜电波任务（官方暂未提供说明）', desc, [
-            [c.daily ? '每日' : '每周', '', c.daily],
-            [String(c.xpAmount || 0) + ' 声望'],
-          ], wsSec(c.end));
-          return;
-        }
-        html += wsItem(cn, cn !== desc ? desc : '', [
-          [c.daily ? '每日' : '每周', '', c.daily],
-          [String(c.xpAmount || 0) + ' 声望'],
-        ], wsSec(c.end));
-      });
-    });
-  }
+                try {
+                    const response = await fetch(p.apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + p.apiKey
+                        },
+                        body: JSON.stringify(buildRequestBody(p)),
+                        signal: controller.signal
+                    });
 
-  else if (key === 'alert'){
-    const arr = (d.alerts && d.alerts.data) || [];
-    count = arr.length;
-    arr.forEach(a => {
-      const loc = a.location || '';
-      const chips = [[wsT(a.missionType)], [wsT(a.faction)]];
-      if (a.minLevel) chips.push([a.minLevel + '-' + a.maxLevel + ' 级']);
-      const items = (a.rewards && a.rewards.items) || [];
-      let h = wsItemPlace(loc, chips, wsSec(a.end));
-      wsMarkRaw('警报');
-      if (items.length || (a.rewards && a.rewards.credits)){
-        h += '<div class="ws-rew">';
-        if (a.rewards.credits){ wsMarkRaw('现金'); h += '<span><b>' + a.rewards.credits.toLocaleString() + '</b> 现金</span>'; }
-        items.forEach(it => {
-          /* 奖励物品名走 wsItemName：整名查不到时按"前缀 + 物品名"拆开翻，
-             不然 "Conquera Kuaka Floof" 这种会整个留英文。 */
-          const nm = wsItemName(it.name);
-          wsMarkRaw(nm);
-          h += '<span><b>' + escHtml(nm) + '</b></span>';
-        });
-        h += '</div>';
-      }
-      html += h;
-    });
-  }
+                    const text = await response.text();
+                    if (!response.ok) throw new Error(parseApiError(response.status, text));
 
-  else if (key === 'misc'){
-    /* Darvo 特惠 + 巨人战舰 + 九重天 + 新闻，塞一张卡里 */
-    const parts = [];
-    const dd = (d.dailydeals && d.dailydeals.data) || [];
-    if (dd.length){
-      count += dd.length;
-      dd.forEach(x => {
-        const nm = x.item && x.item.name || '';
-        const off = x.originalPrice ? Math.round((1 - x.price / x.originalPrice) * 100) : 0;
-        wsMarkRaw('特惠'); wsMarkRaw('库存');
-        parts.push(wsItem('Darvo 每日特惠　' + wsItemName(nm), nm,
-          [['-' + off + '%', '', true], [x.price + ' 白金'],
-           ['库存 ' + (x.stock || 0) - (x.sold || 0)]], wsSec(x.end)));
-      });
-    }
-    const fp = (d.factionprojects && d.factionprojects.data) || [];
-    fp.forEach(p => {
-      count++;
-      const nm = p.type || '';
-      const pct = Math.min(100, Math.round(p.progress || 0));
-      wsMarkRaw(wsT(nm)); wsMarkRaw(nm); wsMarkRaw('全服进度');
-      parts.push('<div class="ws-item"><div class="ws-row1">' +
-        '<span class="ws-name">' + escHtml(wsT(nm)) + '</span>' +
-        '<span class="ws-en">' + escHtml(nm) + '</span></div>' +
-        '<div class="ws-prog"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="ws-prog-l"><span>全服进度</span><span>' + pct + '%</span></div></div>');
-    });
-    const vs = (d.voidstorms && d.voidstorms.data) || [];
-    if (vs.length){
-      count += vs.length;
-      /* 九重天裂缝：同一批的 end 时间往往相同，按结束时间排序后依次显示 */
-      vs.slice().sort((a, b) => wsSec(a.end) - wsSec(b.end)).slice(0, 6).forEach(v => {
-        const loc = v.location || '';
-        const p = wsPlaceParts(loc);
-        /* 名字里已经带了地点，就不再传 en，否则会重复一行 */
-        parts.push(wsItem('九重天 · ' + p.cn, '',
-          [[wsT(v.tier) + ' 纪元'], [wsT(v.missionType)]], wsSec(v.end)));
-      });
-    }
-    html = parts.join('');
-  }
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        throw new Error('API 返回的不是有效的 JSON 数据');
+                    }
 
-  if (!count && !html) return null;
-  return { html: html || '<p class="ws-empty">这一项现在没有活动</p>', count };
-}
+                    const rawImages = extractImages(data);
+                    if (!rawImages.length) {
+                        const apiMsg = (data && data.error && data.error.message) ||
+                                       (data && data.message) || (data && data.msg);
+                        throw new Error(apiMsg ? 'API 错误：' + apiMsg : 'API 响应中未找到图像数据');
+                    }
 
-/* ---- 倒计时：每秒刷新所有 [data-end] ---- */
-function wsStartTimers(){
-  wsStopTimers();
-  const tick = () => {
-    const now = Math.floor(Date.now() / 1000);
-    document.querySelectorAll('#wsBody .ws-timer[data-end]').forEach(el => {
-      const end = parseInt(el.dataset.end, 10);
-      if (!end) { el.textContent = ''; return; }
-      const left = end - now;
-      el.textContent = wsFmtSec(left);
-      el.classList.toggle('soon', left > 0 && left < 300);
-      if (left <= 0) el.textContent = '已结束';
-    });
-  };
-  tick();
-  wsTimers.push(setInterval(tick, 1000));
-}
-function wsStopTimers(){
-  wsTimers.forEach(clearInterval);
-  wsTimers = [];
-}
+                    const result = {
+                        id: 'r' + Date.now(),
+                        time: Date.now(),
+                        elapsed: ((Date.now() - start) / 1000).toFixed(1),
+                        prompt: p.prompt,
+                        negativePrompt: p.negativePrompt,
+                        model: p.model,
+                        apiUrl: p.apiUrl,
+                        width: p.width,
+                        height: p.height,
+                        seed: p.seed,
+                        watermark: p.watermark,
+                        responseFormat: p.responseFormat,
+                        images: rawImages.map((im, i) => ({
+                            index: i,
+                            src: im.b64 || im.url,
+                            isB64: !!im.b64,
+                            width: im.width || p.width,
+                            height: im.height || p.height
+                        }))
+                    };
 
-/* ---- 世界状态：事件绑定 ---- */
-(function(){
-  const rf = $('#wsRefresh');
-  if (rf) rf.addEventListener('click', () => wsLoad(true));
-  const sb = $('#wsSearch');
-  if (sb){
-    let t = null;
-    sb.addEventListener('input', () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        const cl = $('#wsClear');
-        if (cl) cl.hidden = !sb.value;
-        /* 搜索时把折叠全部打开，否则藏在里面的都看不见 */
-        if (wsData){
-          wsRender();
-          const kw = sb.value.trim();
-          if (kw){
-            document.querySelectorAll('#wsBody .ws-card').forEach(c => c.classList.add('open'));
-          }
-        }
-      }, 180);
-    });
-  }
-  const cl = $('#wsClear');
-  if (cl) cl.addEventListener('click', () => {
-    const sb2 = $('#wsSearch');
-    if (sb2){ sb2.value = ''; sb2.focus(); cl.hidden = true; }
-    if (wsData) wsRender();
-  });
-})();
+                    displayResult(result);
+                    addToHistory(result);
+                    showSuccess('图像生成成功！共 ' + result.images.length + ' 张，尺寸: ' +
+                                result.width + '×' + result.height + '，耗时 ' + result.elapsed + ' 秒');
+                } catch (err) {
+                    if (err.name === 'AbortError') {
+                        showError('请求超时（' + CONFIG.TIMEOUT / 1000 + ' 秒）。请稍后重试，或尝试降低图片尺寸与生成数量。');
+                    } else if (err instanceof TypeError) {
+                        showError('网络请求失败：无法连接 ' + p.apiUrl + '，请检查 API 地址或网络连接。');
+                    } else {
+                        showError('生成失败: ' + err.message);
+                    }
+                } finally {
+                    clearTimeout(timeoutId);
+                    showLoading(false);
+                }
+            }
+
+            /* ==========================================================
+             * 结果展示（沿用最初的「图片 + URL + 复制」形态）
+             * ========================================================== */
+            function imageBlockHtml(result, img) {
+                const media = img.src
+                    ? '<img class="generated-img" src="' + escapeHtml(img.src) + '" alt="生成的图像">'
+                    : MISSING_UNSAVED;
+                const title = '图像' + (result.images.length > 1 ? ' ' + (img.index + 1) : '') +
+                              (img.isB64 ? '（Base64 数据）' : 'URL');
+                return '<div class="image-block" data-index="' + img.index + '">' + media +
+                    '<div class="url-container">' +
+                        '<div class="url-title">' + title + '</div>' +
+                        '<div class="url-display">' +
+                            '<input type="text" class="url-input" readonly value="' + escapeHtml(img.src || '') + '">' +
+                            '<button class="btn btn-ghost btn-sm copy-btn" data-action="copy">复制</button>' +
+                            '<button class="btn-icon" data-action="download" title="下载图片"><i class="fas fa-download"></i></button>' +
+                        '</div>' +
+                    '</div></div>';
+            }
+
+            function displayResult(result) {
+                state.lastResult = result;
+                el.imageContainer.style.display = 'block';
+                el.imageList.innerHTML = result.images.map(img => imageBlockHtml(result, img)).join('');
+            }
+
+            /** 复制 URL 并短暂切换按钮状态 */
+            function copyImageUrl(btn, url) {
+                copyText(url, '图片地址已复制');
+                btn.textContent = '已复制';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = '复制';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }
+
+            /* 图片加载失败（如 URL 过期）时替换为占位提示；error 不冒泡，需捕获阶段 */
+            function bindImgError(container, useThumbIcon) {
+                container.addEventListener('error', e => {
+                    const img = e.target;
+                    if (!img || img.tagName !== 'IMG') return;
+                    if (useThumbIcon) {
+                        const icon = document.createElement('i');
+                        icon.className = 'fas fa-image-slash';
+                        img.replaceWith(icon);
+                    } else {
+                        replaceWithMissing(img, MISSING_EXPIRED);
+                    }
+                }, true);
+            }
+
+            /* ==========================================================
+             * 图片下载
+             * ========================================================== */
+            async function downloadImage(src, filename) {
+                if (!src) { toast('图片不可用', 'error'); return; }
+                try {
+                    const resp = await fetch(src, { mode: 'cors' });
+                    if (!resp.ok) throw new Error('fetch failed');
+                    const url = URL.createObjectURL(await resp.blob());
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename || ('ai-image-' + Date.now() + '.png');
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                    toast('已开始下载', 'success');
+                } catch (e) {
+                    window.open(src, '_blank');
+                    toast('无法直接下载（可能受跨域限制），已在新标签页打开，请右键保存', 'info');
+                }
+            }
+
+            /* ==========================================================
+             * 历史记录
+             * ========================================================== */
+            function loadHistory() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(LS.history) || '[]');
+                    state.history = Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    state.history = [];
+                }
+            }
+
+            /** 写入历史；配额不足时优先丢弃最早的 Base64 数据，其次移除最旧记录 */
+            function persistHistory() {
+                const stripOldestB64 = () => {
+                    for (let i = state.history.length - 1; i >= 0; i--) {
+                        const img = state.history[i].images.find(im => im.isB64 && im.src);
+                        if (img) { img.src = ''; return true; }
+                    }
+                    return false;
+                };
+
+                for (let attempt = 0; attempt < 60; attempt++) {
+                    try {
+                        localStorage.setItem(LS.history, JSON.stringify(state.history));
+                        return;
+                    } catch (e) {
+                        if (!stripOldestB64()) {
+                            if (!state.history.length) return;
+                            state.history.shift();
+                        }
+                    }
+                }
+            }
+
+            function addToHistory(result) {
+                state.history.unshift({
+                    id: result.id,
+                    time: result.time,
+                    prompt: result.prompt,
+                    negativePrompt: result.negativePrompt,
+                    model: result.model,
+                    apiUrl: result.apiUrl,
+                    width: result.width,
+                    height: result.height,
+                    seed: result.seed,
+                    watermark: result.watermark,
+                    responseFormat: result.responseFormat,
+                    images: result.images.map(im => ({
+                        index: im.index, src: im.src, isB64: im.isB64, width: im.width, height: im.height
+                    }))
+                });
+                if (state.history.length > CONFIG.MAX_HISTORY) state.history.length = CONFIG.MAX_HISTORY;
+                persistHistory();
+                renderHistory();
+            }
+
+            function renderHistory() {
+                el.historyCount.textContent = state.history.length ? '（' + state.history.length + '）' : '';
+                el.settingsDot.hidden = state.history.length === 0;
+                el.historyEmpty.style.display = state.history.length ? 'none' : 'block';
+                el.historyList.innerHTML = state.history.map(h => {
+                    const thumb = h.images && h.images[0];
+                    return '<div class="history-item" data-id="' + h.id + '">' +
+                        '<div class="history-thumb">' +
+                            (thumb && thumb.src
+                                ? '<img src="' + escapeHtml(thumb.src) + '" alt="" loading="lazy">'
+                                : '<i class="fas fa-image"></i>') +
+                        '</div>' +
+                        '<div class="history-info">' +
+                            '<div class="history-prompt" title="' + escapeHtml(h.prompt) + '">' +
+                                escapeHtml(h.prompt || '（无描述）') +
+                            '</div>' +
+                            '<div class="history-meta">' + escapeHtml(h.model) + ' · ' + h.width + '×' + h.height +
+                                (h.images.length > 1 ? ' · ' + h.images.length + '张' : '') + ' · ' + fmtTime(h.time) +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="history-actions">' +
+                            '<button class="btn btn-ghost btn-sm" data-action="restore" title="载入该次参数与结果">' +
+                                '<i class="fas fa-upload"></i> 载入</button>' +
+                            '<button class="btn btn-ghost btn-sm btn-danger" data-action="delete" title="删除该记录">' +
+                                '<i class="fas fa-trash"></i></button>' +
+                        '</div></div>';
+                }).join('');
+            }
+
+            /** 载入历史：回填表单并展示当时的图片（历史项结构与 result 一致） */
+            function restoreHistory(id) {
+                const item = state.history.find(h => h.id === id);
+                if (!item) return;
+
+                el.apiUrl.value = item.apiUrl || '';
+                el.model.value = item.model || '';
+                el.width.value = item.width;
+                el.height.value = item.height;
+                el.count.value = String(item.images.length || 1);
+                el.seed.value = item.seed || '';
+                setWatermark(!!item.watermark);
+                el.responseFormat.value = item.responseFormat || 'url';
+                lsSet(LS.prompt, item.prompt || '');
+                lsSet(LS.negPrompt, item.negativePrompt || '');
+                el.prompt.value = state.promptMode === 'negative'
+                    ? (item.negativePrompt || '') : (item.prompt || '');
+                saveAllFields();
+
+                updatePromptCount();
+                updateSizePresetActive();
+                displayResult(item);
+                closeDrawer();
+                toast('已载入历史参数，可直接重新生成', 'success');
+            }
+
+            function deleteHistory(id) {
+                state.history = state.history.filter(h => h.id !== id);
+                persistHistory();
+                renderHistory();
+                toast('已删除该条记录', 'success');
+            }
+
+            /** 清空历史：按钮二次点击确认，3 秒无操作自动复位 */
+            function handleClearHistory() {
+                const btn = el.clearHistoryBtn;
+                const reset = () => {
+                    btn.innerHTML = '<i class="fas fa-trash"></i> 清空历史';
+                    btn.classList.remove('btn-danger');
+                    state.clearArmed = false;
+                };
+
+                if (!state.history.length) { toast('历史记录已为空', 'info'); return; }
+                if (!state.clearArmed) {
+                    state.clearArmed = true;
+                    btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> 再次点击确认清空';
+                    btn.classList.add('btn-danger');
+                    setTimeout(() => { if (state.clearArmed) reset(); }, 3000);
+                    return;
+                }
+                state.history = [];
+                reset();
+                persistHistory();
+                renderHistory();
+                toast('历史记录已清空', 'success');
+            }
+
+            /* ==========================================================
+             * 配置导出 / 导入 / 调试
+             * ========================================================== */
+            function exportConfig() {
+                const config = {
+                    name: 'AI文生图配置',
+                    version: 3,
+                    exportedAt: new Date().toISOString(),
+                    settings: collectParams()
+                };
+                const url = URL.createObjectURL(
+                    new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' })
+                );
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'ai-image-config.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+                toast('配置已导出（包含 API Key，请妥善保管）', 'success');
+            }
+
+            function importConfig(file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const cfg = JSON.parse(reader.result);
+                        const s = cfg.settings || cfg;
+                        Object.keys(s).forEach(k => {
+                            if (k === 'watermark') { setWatermark(!!s[k]); return; }
+                            if (k === 'negativePrompt') {
+                                lsSet(LS.negPrompt, String(s[k] || ''));
+                                if (state.promptMode === 'negative') {
+                                    el.prompt.value = String(s[k] || '');
+                                    updatePromptCount();
+                                }
+                                return;
+                            }
+                            if (k === 'prompt') {
+                                el.prompt.value = String(s[k] || '');
+                                lsSet(LS.prompt, el.prompt.value);
+                                if (state.promptMode === 'prompt') updatePromptCount();
+                                return;
+                            }
+                            if (!(k in el) || s[k] === null || typeof s[k] === 'object') return;
+                            el[k].value = s[k];
+                        });
+                        saveAllFields();
+
+                        updatePromptCount();
+                        updateSizePresetActive();
+                        toast('配置导入成功', 'success');
+                    } catch (e) {
+                        toast('配置文件解析失败，请检查文件格式', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            function copyCurl() {
+                const p = collectParams();
+                if (!p.apiKey || !p.apiUrl) { toast('请先填写 API Key 和 API URL', 'error'); return; }
+                const curl = 'curl -X POST "' + p.apiUrl + '" \\\n' +
+                    '  -H "Content-Type: application/json" \\\n' +
+                    '  -H "Authorization: Bearer ' + p.apiKey + '" \\\n' +
+                    "  -d '" + JSON.stringify(buildRequestBody(p)) + "'";
+                copyText(curl, '请求命令已复制到剪贴板');
+            }
+
+            /* ==========================================================
+             * 灯箱
+             * ========================================================== */
+            function openLightbox(src) {
+                el.lightboxImg.src = src;
+                el.lightbox.hidden = false;
+                el.lightboxDownload.onclick = () => downloadImage(src, 'ai-image-' + Date.now() + '.png');
+            }
+
+            const closeLightbox = () => {
+                el.lightbox.hidden = true;
+                el.lightboxImg.src = '';
+            };
+
+            /* ==========================================================
+             * 事件绑定
+             * ========================================================== */
+            function bindEvents() {
+                // 设置抽屉
+                el.settingsBtn.addEventListener('click', openDrawer);
+                el.drawerClose.addEventListener('click', closeDrawer);
+                el.drawerMask.addEventListener('click', closeDrawer);
+
+                // 主题
+                el.themeSwitch.addEventListener('change', function () {
+                    const theme = this.checked ? 'dark' : 'light';
+                    applyTheme(theme);
+                    localStorage.setItem(LS.theme, theme);
+                });
+
+                // 字段自动保存
+                FIELDS.forEach(f => {
+                    el[f.id].addEventListener(f.change ? 'change' : 'input', () => saveField(f));
+                });
+
+                // 描述输入框：按当前模式保存到对应键（描述 / 负向提示词）
+                el.prompt.addEventListener('input', () => {
+                    updatePromptCount();
+                    lsSet(state.promptMode === 'negative' ? LS.negPrompt : LS.prompt, el.prompt.value);
+                });
+
+                // 负面 / 灵感 / 水印 便利小按钮（主页）
+                el.negModeBtn.addEventListener('click', () => {
+                    switchPromptMode(state.promptMode === 'negative' ? 'prompt' : 'negative');
+                });
+                el.inspireBtn.addEventListener('click', () => {
+                    setPrompt(INSPIRATIONS[Math.floor(Math.random() * INSPIRATIONS.length)]);
+                    toast('已填入随机灵感，可继续修改', 'success');
+                });
+                el.watermarkBtn.addEventListener('click', () => {
+                    setWatermark(!state.watermark);
+                    toast('AI 生成水印已' + (state.watermark ? '开启' : '关闭'), 'info');
+                });
+
+                el.copyCurrentPromptBtn.addEventListener('click', () => {
+                    const v = el.prompt.value.trim();
+                    const isNeg = state.promptMode === 'negative';
+                    if (!v) { toast((isNeg ? '负向提示词' : '描述') + '为空，无可复制', 'error'); return; }
+                    copyText(v, (isNeg ? '负向提示词' : '描述') + '已复制');
+                });
+
+                // API Key 显隐
+                el.toggleKeyBtn.addEventListener('click', () => {
+                    const shown = el.apiKey.type === 'text';
+                    el.apiKey.type = shown ? 'password' : 'text';
+                    el.toggleKeyIcon.className = shown ? 'fas fa-eye' : 'fas fa-eye-slash';
+                });
+
+                // 尺寸预设
+                el.sizePresets.querySelectorAll('.chip').forEach(chip => {
+                    chip.addEventListener('click', () => {
+                        el.width.value = chip.dataset.w;
+                        el.height.value = chip.dataset.h;
+                        saveField({ id: 'width', key: 'width' });
+                        saveField({ id: 'height', key: 'height' });
+                        updateSizePresetActive();
+                    });
+                });
+                el.width.addEventListener('input', updateSizePresetActive);
+                el.height.addEventListener('input', updateSizePresetActive);
+
+                el.randomSeedBtn.addEventListener('click', () => {
+                    const seed = Math.floor(Math.random() * 4294967295);
+                    el.seed.value = seed;
+                    saveField({ id: 'seed', key: 'seed' });
+                    toast('已生成随机种子：' + seed, 'success');
+                });
+
+                // 生成
+                el.generateBtn.addEventListener('click', generateImage);
+
+                // 结果图片操作
+                el.imageList.addEventListener('click', e => {
+                    const block = e.target.closest('.image-block');
+                    if (!block || !state.lastResult) return;
+                    const img = state.lastResult.images[Number(block.dataset.index)];
+                    if (!img) return;
+
+                    const btn = e.target.closest('button[data-action]');
+                    if (!btn) {
+                        if (img.src) openLightbox(img.src);
+                        return;
+                    }
+                    if (btn.dataset.action === 'copy') {
+                        img.src ? copyImageUrl(btn, img.src) : toast('该图片数据未保存，无法复制', 'error');
+                    } else if (btn.dataset.action === 'download') {
+                        downloadImage(img.src, fileNameFor(state.lastResult, img));
+                    }
+                });
+
+                // 历史记录
+                el.historyList.addEventListener('click', e => {
+                    const btn = e.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const id = btn.closest('.history-item').dataset.id;
+                    btn.dataset.action === 'restore' ? restoreHistory(id) : deleteHistory(id);
+                });
+                el.clearHistoryBtn.addEventListener('click', handleClearHistory);
+
+                // 配置导入导出 / 调试
+                el.exportBtn.addEventListener('click', exportConfig);
+                el.importBtn.addEventListener('click', () => el.importFile.click());
+                el.importFile.addEventListener('change', function () {
+                    const file = this.files && this.files[0];
+                    if (file) importConfig(file);
+                    this.value = '';
+                });
+                el.copyCurlBtn.addEventListener('click', copyCurl);
+
+                // 灯箱：点击背景或关闭按钮退出
+                el.lightbox.addEventListener('click', e => {
+                    if (e.target === el.lightbox || e.target.closest('#lightboxClose')) closeLightbox();
+                });
+
+                // 快捷键
+                document.addEventListener('keydown', e => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        generateImage();
+                    }
+                    if (e.key === 'Escape') {
+                        closeLightbox();
+                        closeDrawer();
+                    }
+                });
+            }
+
+            /* ==========================================================
+             * 初始化
+             * ========================================================== */
+            applyTheme(localStorage.getItem(LS.theme) || 'dark');
+            loadSettings();
+            bindEvents();
+            bindImgError(el.imageList, false);
+            bindImgError(el.historyList, true);
+            updatePromptCount();
+            updateSizePresetActive();
+            loadHistory();
+            renderHistory();
+            el.year.textContent = new Date().getFullYear();
+        })();
 
 /* ═══════════ 头部内容 ═══════════ */
 /* 名称、简介、标语都可以被主人改：存在 localStorage，改了优先用存的那份 */
