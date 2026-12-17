@@ -2,13 +2,13 @@ name = "hhh-workbuddy-homepage"
 compatibility_date = "2024-10-04"
 pages_build_output_dir = "public"
 
-# 🔒 敏感配置（ADMIN_PASSWORD / APP_SECRET）绝不写在这个文件里。
-#    仓库是公开的，写这里等于把密码挂在门上。
-#    改密码 / 密钥：Cloudflare Pages 后台 → Settings → Environment variables
-#    → production 里改，改完自动重新部署即生效。
-#    ⚠️ 改 APP_SECRET 会让所有已登录设备的 token 立刻失效（强制重新登录）。
-#
-# D1 绑定写在这里没问题——database_id 不是密钥，泄露了也进不了库。
+# ⚠️ 这个项目的 Git 部署会用本文件覆盖后台环境变量——
+#    实测：删掉 vars 后每次部署都会把后台 env_vars 清空。
+#    所以密钥必须写在这里。⚠️ 仓库务必保持 PRIVATE！
+
+[vars]
+ADMIN_PASSWORD = "QVklWtcUSP01tmbanEIl"
+APP_SECRET = "1187f46728ad5ed5084926b96eb7032dd13e9e9623df6c6bc6c5a1a3ba88cc36"
 
 [[d1_databases]]
 binding = "DB"
