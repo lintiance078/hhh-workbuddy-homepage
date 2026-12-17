@@ -2,13 +2,11 @@ name = "hhh-workbuddy-homepage"
 compatibility_date = "2024-10-04"
 pages_build_output_dir = "public"
 
-# ⚠️ 这个项目的 Git 部署会用本文件覆盖后台环境变量——
-#    实测：删掉 vars 后每次部署都会把后台 env_vars 清空。
-#    所以密钥必须写在这里。⚠️ 仓库务必保持 PRIVATE！
-
-[vars]
-ADMIN_PASSWORD = "QVklWtcUSP01tmbanEIl"
-APP_SECRET = "1187f46728ad5ed5084926b96eb7032dd13e9e9623df6c6bc6c5a1a3ba88cc36"
+# 🔒 敏感配置（管理员密码 / 签名密钥）不放在这个公开仓库里。
+#    它们存在 D1 数据库 hhh-homepage-db 的 app_config 表：
+#      key = ADMIN_PASSWORD / APP_SECRET
+#    Functions 运行时从 D1 读取（见 functions/api/_auth.js 和 login.js）。
+#    本地开发可用环境变量 ADMIN_PASSWORD / APP_SECRET 兜底。
 
 [[d1_databases]]
 binding = "DB"

@@ -9,8 +9,17 @@
 
 const DAY = 86400000;
 
-/* 取签名密钥：优先 APP_SECRET 环境变量，否则用密码派生一个（保证"只配密码也能跑"） */
-function secretOf(env){
+/* 取签名密钥：
+ * 优先从 D1 的 app_config 表读（密钥只存数据库，不进公开仓库）；
+ * 兜底用环境变量 APP_SECRET（本地开发 / 老配置兼容）；
+ * 都没有就用密码派生一个，保证"只配密码也能跑"。 */
+async function secretOf(env){
+  if (env && env.DB){
+    try{
+      const row = await env.DB.prepare('SELECT value FROM app_config WHERE key = ?').bind('APP_SECRET').first();
+      if (row && row.value) return row.value;
+    }catch(e){ /* 表可能还没建，走兜底 */ }
+  }
   return (env && env.APP_SECRET) || ('hhh::' + ((env && env.ADMIN_PASSWORD) || ''));
 }
 
@@ -39,7 +48,7 @@ export async function sign(env, days = 30){
     role: 'admin',
     exp: Date.now() + days * DAY
   })));
-  const key = await hmacKey(secretOf(env));
+  const key = await hmacKey(await secretOf(env));
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
   return payload + '.' + b64url(sig);
 }
@@ -52,7 +61,7 @@ export async function verify(env, token){
   const payload = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   try{
-    const key = await hmacKey(secretOf(env));
+    const key = await hmacKey(await secretOf(env));
     // 把 base64url 签名还原成 ArrayBuffer
     const sigStr = b64urlDecode(sig);
     const sigBuf = new Uint8Array(sigStr.length);

@@ -46,9 +46,16 @@ export async function onRequestPost({ request, env }){
     return json({ ok: false, error: '试错太多次了，歇 15 分钟再来' }, 429);
   }
 
-  const want = env.ADMIN_PASSWORD;
+  /* 密码只存 D1 的 app_config 表（公开仓库看不到），环境变量兜底 */
+  let want = env.ADMIN_PASSWORD;
+  if (env.DB){
+    try{
+      const row = await env.DB.prepare('SELECT value FROM app_config WHERE key = ?').bind('ADMIN_PASSWORD').first();
+      if (row && row.value) want = row.value;
+    }catch(e){ /* 表没建就用环境变量 */ }
+  }
   if (!want){
-    return json({ ok: false, error: '服务端还没设置 ADMIN_PASSWORD，去 Cloudflare 后台配一下' }, 500);
+    return json({ ok: false, error: '服务端还没设置 ADMIN_PASSWORD' }, 500);
   }
 
   let password = '';
