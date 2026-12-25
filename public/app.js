@@ -984,6 +984,14 @@ const TABS = ['home','blog','about','tools','drafts'];
 /* 地址栏跟着当前页面走：标签页 → ?tab=blog，文章 → ?post=xxx。
    replaceState 不堆历史记录；file:// 本地打开不动地址栏。
    复制地址栏 = 当前页的直链，转发出去直接落在对应位置。 */
+/* 从地址里取文章 id：新式 /post/<id> 和旧式 ?post=<id> 都认 */
+function postIdFromLocation(){
+  try{
+    const m = location.pathname.match(/^\/post\/([^\/]+)\/?$/);
+    if (m) return decodeURIComponent(m[1]);
+    return new URLSearchParams(location.search).get('post') || null;
+  }catch(e){ return null; }
+}
 function syncUrl(opts){
   if (location.protocol === 'file:') return;
   try{
@@ -993,13 +1001,16 @@ function syncUrl(opts){
     const read = $('#blogView');
     const cur = document.querySelector('.tab.active');
     const tab = cur ? cur.dataset.tab : 'home';
-    if (tab === 'blog' && viewPostId && read && read.style.display !== 'none'){
-      u.searchParams.set('post', viewPostId);     /* 正在读文章：地址给文章直链 */
-    }else if (tab && tab !== 'home'){
-      u.searchParams.set('tab', tab);
+    const reading = tab === 'blog' && viewPostId && read && read.style.display !== 'none';
+    if (reading){
+      /* 正在读文章：用 /post/<id>（服务端直出的真页面，微信/搜索引擎都能抓） */
+      u.pathname = '/post/' + encodeURIComponent(viewPostId);
+    }else{
+      u.pathname = '/';
+      if (tab && tab !== 'home') u.searchParams.set('tab', tab);
     }
     if (u.href !== location.href){
-      const state = { post: u.searchParams.get('post') || null };
+      const state = { post: reading ? viewPostId : null };
       if (opts && opts.push){
         /* 点进文章：写一条历史，浏览器返回键 / 手机返回手势就能回到列表 */
         history.pushState(state, '', u);
@@ -3295,7 +3306,7 @@ function postExcerpt(p, n){
   return t.slice(0, n || 110);
 }
 function applyPostMeta(p){
-  const url = SITE_ORIGIN + '/?post=' + encodeURIComponent(p.id);
+  const url = SITE_ORIGIN + '/post/' + encodeURIComponent(p.id);
   const desc = postExcerpt(p, 120) || (getName() + ' 的博客文章');
   const title = (p.title || '文章') + ' · ' + getName();
   document.title = title;
@@ -3732,12 +3743,12 @@ const SHARE_PLATFORMS = [
 let sharePostId = '';
 
 /* 拼出文章的直链。
-   线上： https://站点/index.html?post=xxx （或 /?post=xxx）
+   线上： https://站点/post/xxx （服务端直出，微信/搜索引擎都能抓到）
    本地： file:// 协议下没有可分享的地址，退回相对路径 ?post=xxx */
 function postUrl(id){
   const q = '?post=' + encodeURIComponent(id);
   if (typeof location === 'undefined' || location.protocol === 'file:') return q;
-  return location.origin + location.pathname + q;
+  return location.origin + '/post/' + encodeURIComponent(id);
 }
 
 function shareUrlOf(id, platform, title){
@@ -3969,7 +3980,7 @@ $('#vBack').addEventListener('click', () => {
 window.addEventListener('popstate', () => {
   try{
     const qs = new URLSearchParams(location.search);
-    const pid = qs.get('post');
+    const pid = postIdFromLocation();
     const tab = qs.get('tab');
     const curTab = document.querySelector('.tab.active');
     if (pid){
@@ -4275,6 +4286,7 @@ let editingLocalId = null;
 [['weixin_qr.webp','qrWxPh'],['alipay_qr.webp','qrAliPh']].forEach(([src, id]) => {
   const box = $('#' + id);
   const img = new Image();
+  const absSrc = (location.protocol === 'file:' ? '' : '/') + src;   /* /post/<id> 页面里相对路径会跑偏 */
   img.alt = id === 'qrWxPh' ? '微信收款码' : '支付宝收款码';
   img.loading = 'lazy';          /* 关于页不打开就不下载这两张图 */
   img.decoding = 'async';
@@ -4288,7 +4300,7 @@ let editingLocalId = null;
   };
   img.onerror = () => { img.remove(); };   /* 没图就保持占位提示 */
   box.appendChild(img);
-  img.src = src;
+  img.src = absSrc;
 });
 
 /* ═══════════ 工具：表情密文翻译器 v3（密钥版） ═══════════
@@ -4923,7 +4935,8 @@ document.addEventListener('keydown', e => {
 /* ═══════════ 启动 ═══════════ */
 /* 先按上次的标签页摆好；地址栏带了 ?tab= / ?post= 的直链就留给下面 boot 处理，
    两边都切会互相打架（切回来会把地址又清掉）。 */
-if (!/[?&](tab|post)=/.test(location.search)) switchTab(store.get('tab', 'home'));
+if (!/[?&](tab|post)=/.test(location.search) && !/^\/post\//.test(location.pathname))
+  switchTab(store.get('tab', 'home'));
 /* 兼容旧数据里存的 tab 名（todo/cipher/support 已合并） */
 
 /* ══════════════════════════════════════════════════════════════
@@ -6243,6 +6256,12 @@ function bindCopy(btnSel, source, okMsg){
  * 按访客还是管理员来渲染。所以这里整段是异步的，不能提前渲染。
  */
 (async function boot(){
+  /* /post/<id> 服务端直出的正文块：正式界面接管后移除，避免看到两份 */
+  const ssrEl = document.getElementById('ssrArticle');
+  if (ssrEl) ssrEl.remove();
+  const ssrCss = document.getElementById('ssrCss');
+  if (ssrCss) ssrCss.remove();
+
   await probeBackend();
 
   /* 线上模式：先用上次的缓存把页面填上（弱网下不用干等接口），
@@ -6310,7 +6329,7 @@ function bindCopy(btnSel, source, okMsg){
   let opened = false;
   try{
     const qs = new URLSearchParams(location.search);
-    const pid = qs.get('post');
+    const pid = postIdFromLocation();
     const tab = qs.get('tab');
     if (pid){
       const hit = posts.find(x => x.id === pid);

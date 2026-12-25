@@ -1,6 +1,6 @@
 /* /sitemap.xml —— 动态站点地图
  *
- * 首页 + 三个固定标签页 + 所有「已发布且没关分享」的文章（?post=<id>）。
+ * 首页 + 三个固定标签页 + 所有「已发布且没关分享」的文章（/post/<id>）。
  * 草稿 / 已隐藏 / 关闭分享的都不列：访客点开要么看不到要么 404，别引导爬虫去抓。
  * 文章存在 D1 里，所以用 Pages Function 现查；查库失败就只输出固定页，不让整张图挂掉。
  */
@@ -49,7 +49,7 @@ export async function onRequestGet({ env }){
     ).all();
     for (const r of (results || [])){
       if (!r || !r.id) continue;
-      lines.push(urlEntry(SITE + '/?post=' + encodeURIComponent(r.id),
+      lines.push(urlEntry(SITE + '/post/' + encodeURIComponent(r.id),
                           isoDate(r.updated), 'weekly', '0.7'));
     }
   }catch(e){
