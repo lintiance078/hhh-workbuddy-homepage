@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https: http:; font-src 'self' data:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="aiimg-src" content="app-aiimg.js?v=1f9e4125">
 <!-- 首屏防闪：在主脚本（defer）执行前，按跟 app.js 一样的规则先把主题定下来 -->
 <script>
 (function(){try{
@@ -113,7 +114,7 @@
 @media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
 </style>
 <!--FA-LOCAL-END-->
-<link rel="stylesheet" href="app.css?v=b37329cb">
+<link rel="stylesheet" href="app.css?v=bda324dc">
 </head>
 <body>
 
@@ -178,6 +179,7 @@
       <button class="tab active" data-tab="home" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" tabindex="0"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 10v10h13V10"/></svg></span>主页</button>
       <button class="tab" data-tab="blog" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>博客</button>
       <button class="tab" data-tab="about" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2"/></svg></span>关于</button>
+      <button class="tab" data-tab="guestbook" role="tab" id="tab-guestbook" aria-controls="panel-guestbook" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></span>留言</button>
       <button class="tab" data-tab="tools" role="tab" id="tab-tools" aria-controls="panel-tools" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.4 5.4L4 17l3 3 5.1-5.1a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg></span>工具</button>
       <button class="tab need-admin" data-tab="drafts" role="tab" id="tab-drafts" aria-controls="panel-drafts" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2H9l2 2h7.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span>草稿箱</button>
     </nav>
@@ -272,6 +274,10 @@
         </div>
         <h2 id="vTitle" class="v-title"></h2>
         <p id="vMeta" class="v-meta"></p>
+        <div class="v-interact" id="vInteract" style="display:none">
+          <span class="v-views" id="vViews"></span>
+          <button class="v-like" id="vLike" type="button" aria-pressed="false" title="点个赞"><span aria-hidden="true">♥</span> <span id="vLikeCount">0</span></button>
+        </div>
         <div id="vBody" class="md-view"></div>
         <div id="vRelated" class="v-related"></div>
       </div>
@@ -322,6 +328,11 @@
         </div>
       </div>
 
+      <div class="box friends-box" id="friendsBox" hidden>
+        <h3>友情链接</h3>
+        <div class="friend-list" id="friendList"></div>
+      </div>
+
       <div class="qr-mini">
         <div class="qr-mini-text">
           <b>请作者喝杯汽水</b>
@@ -361,6 +372,23 @@
         <p class="db-sync-note" id="dbSyncNote"></p>
         <div class="db-list" id="dbLocalList"></div>
         <p class="db-empty" id="dbLocalEmpty" style="display:none">本地草稿箱是空的——在博客页点「写文章」，写的东西会先存在这里</p>
+      </div>
+    </section>
+
+    <!-- ===== 留言板 ===== -->
+    <section class="panel" data-panel="guestbook" role="tabpanel" id="panel-guestbook" aria-labelledby="tab-guestbook" tabindex="0">
+      <div class="box gb-box">
+        <div class="gb-head">
+          <h2 class="blog-h">留言板<span id="msgCount" class="muted-count"></span></h2>
+          <span class="gb-sub">路过留个脚印，说点什么都行</span>
+        </div>
+        <div class="gb-form">
+          <input id="msgName" class="gb-name" type="text" maxlength="16" placeholder="怎么称呼（可不填）" autocomplete="nickname" aria-label="昵称">
+          <textarea id="msgContent" class="gb-content" maxlength="500" placeholder="写点什么…（最多 500 字，Ctrl+Enter 发送）" aria-label="留言内容"></textarea>
+          <div class="gb-foot"><span id="msgTip" class="gb-tip" role="status"></span><button class="btn primary" id="msgSend" type="button">发送留言</button></div>
+        </div>
+        <div id="msgList" class="gb-list"></div>
+        <p class="empty" id="msgEmpty" style="display:none">还没有留言，来抢第一个沙发</p>
       </div>
     </section>
 
@@ -987,7 +1015,6 @@
     <!-- Toast 容器 -->
     <div class="toast-container" id="toastContainer"></div>
 
-<script src="app-aiimg.js?v=1f9e4125" defer></script>
       </div>
     </section>
 
@@ -1071,6 +1098,6 @@
     <p class="sh-hint">微信 / QQ 里没有网页分享接口，点「复制链接」再粘贴给朋友就行</p>
   </div>
 </div>
-<script src="app.js?v=75e10678" defer></script>
+<script src="app.js?v=d94fe358" defer></script>
 </body>
 </html>

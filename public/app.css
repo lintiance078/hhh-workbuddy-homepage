@@ -2407,3 +2407,46 @@ html[data-theme="light"] .ai-key-note{color:#8a5a12}
   .avatar-wrap,.avatar{width:46px;height:46px}
   .head-info h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* ===== P1-4 互动：阅读量 / 点赞 ===== */
+.v-interact{display:flex;align-items:center;gap:10px;margin:-4px 0 14px;font-size:12.5px;color:var(--muted)}
+.v-like{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);
+  color:var(--muted);font-size:12.5px;font-family:inherit;padding:3px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+.v-like span[aria-hidden]{font-size:13px;line-height:1}
+.v-like:hover{border-color:var(--accent);color:var(--accent)}
+.v-like.on{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff}
+.v-like.on span[aria-hidden]{color:#fff}
+
+/* ===== P1-4 留言板 ===== */
+.gb-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gb-sub{font-size:12.5px;color:var(--muted)}
+.gb-form{display:flex;flex-direction:column;gap:8px}
+.gb-name{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  font-size:13.5px;font-family:inherit;color:var(--text);outline:none;transition:border-color .15s;max-width:220px}
+.gb-content{width:100%;min-height:96px;resize:vertical;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card);font-size:14px;line-height:1.7;font-family:inherit;color:var(--text);outline:none;transition:border-color .15s}
+.gb-name:focus,.gb-content:focus{border-color:var(--accent)}
+.gb-foot{display:flex;align-items:center;gap:10px}
+.gb-tip{font-size:12.5px;color:var(--muted);flex:1;min-width:0}
+.gb-list{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.gb-item{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:var(--card)}
+.gb-item-top{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.gb-name-t{font-size:13px;color:var(--text)}
+.gb-time{font-size:11.5px;color:var(--muted)}
+.gb-del{margin-left:auto;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0}
+.gb-del:hover{color:#c0392b}
+.gb-text{margin:0;font-size:14px;line-height:1.75;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:560px){
+  .gb-name{max-width:none}
+  .gb-foot{flex-wrap:wrap}
+  .gb-foot .btn{margin-left:auto}
+}
+
+/* ===== P1-4 友链 ===== */
+.friends-box{margin-top:14px}
+.friend-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.friend-item{display:flex;flex-direction:column;gap:2px;min-width:150px;padding:9px 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--card);text-decoration:none;transition:.15s}
+.friend-item:hover{border-color:var(--accent);transform:translateY(-1px)}
+.friend-item b{font-size:13.5px;color:var(--text)}
+.friend-item span{font-size:12px;color:var(--muted)}
