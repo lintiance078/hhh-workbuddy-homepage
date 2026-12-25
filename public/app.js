@@ -984,7 +984,7 @@ const TABS = ['home','blog','about','tools','drafts'];
 /* 地址栏跟着当前页面走：标签页 → ?tab=blog，文章 → ?post=xxx。
    replaceState 不堆历史记录；file:// 本地打开不动地址栏。
    复制地址栏 = 当前页的直链，转发出去直接落在对应位置。 */
-function syncUrl(){
+function syncUrl(opts){
   if (location.protocol === 'file:') return;
   try{
     const u = new URL(location.href);
@@ -998,7 +998,15 @@ function syncUrl(){
     }else if (tab && tab !== 'home'){
       u.searchParams.set('tab', tab);
     }
-    if (u.href !== location.href) history.replaceState(null, '', u);
+    if (u.href !== location.href){
+      const state = { post: u.searchParams.get('post') || null };
+      if (opts && opts.push){
+        /* 点进文章：写一条历史，浏览器返回键 / 手机返回手势就能回到列表 */
+        history.pushState(state, '', u);
+      }else{
+        history.replaceState(state, '', u);
+      }
+    }
   }catch(e){}
 }
 function switchTab(id){
@@ -2228,12 +2236,27 @@ let posts = store.get('posts', []);
 /* 上左=动态（发了几篇文章） 上右=真实到访 下左=便签 下右=待办
    单击报数、双击跳转；数字全部实时算（便签/待办/博客改动后重渲染一次）。
    放在便签、待办初始化之后：卡片第一次渲染就能读到真实数据。 */
-const VISIT_KEY = 'visits';            /* 真实到访计数（localStorage，长期累计） */
+const VISIT_KEY = 'visits';            /* 本机计数（只有离线/本地模式用） */
 const VISIT_SESSION = 'visitCounted';  /* sessionStorage 标记：一个会话只记一次 */
 
-/* 真实到访：重新进入网页 +1；页面内刷新不算（sessionStorage 还在就跳过）。
-   同一标签页里反复刷新不会涨数，关掉标签页/浏览器再进来才算新的一次进入。 */
+/* 真实到访：线上走 /api/visits（D1 计数，GET 读 / POST +1），全设备同一个数。
+   本机计数只在没有后端的离线模式兜底。
+   一个会话只 POST 一次（sessionStorage 去重），刷新不涨。 */
+let visitCount = 0;
+let visitIsCloud = false;
+
+/* MODE 的 const 要到脚本后半段才初始化；统计区在初始化阶段就会渲染，
+   直接读 MODE.online 会踩 TDZ——包一层 try 安全地问。
+   返回 'online' | 'offline' | 'unknown'（还没探测）。 */
+function onlineState(){
+  try{
+    if (!MODE.checked) return 'unknown';
+    return MODE.online ? 'online' : 'offline';
+  }catch(e){ return 'unknown'; }
+}
+
 function bumpVisit(){
+  /* 本机计数：重新进入网页 +1；页面内刷新不算 */
   let counted = false;
   try{ counted = sessionStorage.getItem(VISIT_SESSION) === '1'; }catch(e){}
   if (!counted){
@@ -2243,6 +2266,26 @@ function bumpVisit(){
     return v;
   }
   return store.get(VISIT_KEY, 0);
+}
+
+async function refreshVisits(){
+  if (onlineState() !== 'online'){ return; }
+  try{
+    let counted = false;
+    try{ counted = sessionStorage.getItem(VISIT_SESSION) === '1'; }catch(e){}
+    const r = counted
+      ? await fetch('/api/visits', { headers: { 'Accept': 'application/json' } })
+      : await fetch('/api/visits', { method: 'POST', headers: { 'Accept': 'application/json' } });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && d.ok && typeof d.count === 'number'){
+      visitCount = d.count;
+      visitIsCloud = true;
+      if (!counted){ try{ sessionStorage.setItem(VISIT_SESSION, '1'); }catch(e){} }
+      renderStats();
+      renderFoot();
+    }
+  }catch(e){ /* 计数拿不到不影响页面 */ }
 }
 
 /* 卡片数据源：每张卡片自带「当前数量」+「单击文案池」+「双击去哪」
@@ -2270,8 +2313,8 @@ const STAT_CARDS = [
     ]
   },
   {
-    key: 'visits', label: '真实到访', go(){ location.reload(); },
-    count(){ return store.get(VISIT_KEY, 0); },
+    key: 'visits', label: '真实到访', go(){ refreshVisits(); },
+    count(){ return visitCount; },
     has: [
       '已有 {n} 次到访',
       '这里被进来过 {n} 次',
@@ -2290,19 +2333,19 @@ const STAT_CARDS = [
     ]
   },
   {
-    key: 'notes', label: '便签', go(){ goTool('notes'); },
+    key: 'notes', label: '便签·仅本机', go(){ goTool('notes'); },
     count(){ return notes.length; },
     has: [
-      '已贴 {n} 张便签',
-      '墙上贴着 {n} 张',
+      '本机贴了 {n} 张便签',
+      '手边记着 {n} 张便签',
       '{n} 张便签，随手记下来的',
       '一共 {n} 张，双击去看',
-      '便签墙上有 {n} 张',
+      '本机便签有 {n} 张',
       '{n} 张小纸条待你翻看'
     ],
     none: [
       '一张便签都还没有',
-      '墙上空空的，去贴第一张',
+      '本机还没贴过便签',
       '还没贴过便签',
       '便签墙一片空白',
       '零张便签，随手记点什么吧',
@@ -2310,7 +2353,7 @@ const STAT_CARDS = [
     ]
   },
   {
-    key: 'todos', label: '待办', go(){ goTool('todos'); },
+    key: 'todos', label: '待办·仅本机', go(){ goTool('todos'); },
     count(){ return todos.length; },
     has: [
       '已有 {n} 条待办，完成 {done} 条',
@@ -2393,7 +2436,11 @@ function renderStats(){
     d.tabIndex = 0;
     d.setAttribute('role', 'button');
     d.title = '单击看数量 · 双击前往';
-    d.innerHTML = '<b>' + c.count() + '</b><span>' + escHtml(c.label) + '</span>' +
+    const vs = onlineState();
+    const label = c.key === 'visits'
+      ? (vs === 'online' ? '真实到访' : (vs === 'offline' ? '本机访问' : '到访'))
+      : c.label;
+    d.innerHTML = '<b>' + c.count() + '</b><span>' + escHtml(label) + '</span>' +
       '<em class="stat-hint"></em>';
     const hint = d.querySelector('.stat-hint');
     /* 单击：随机抽一句报数量 */
@@ -2410,7 +2457,6 @@ function renderStats(){
   });
 }
 
-const visitTotal = bumpVisit();
 renderStats();
 
 /* 页脚：建站天数照旧，把访问数换成同一份真实计数。
@@ -2435,7 +2481,7 @@ function renderFoot(){
   $('#foot').innerHTML =
     '© ' + new Date().getFullYear() + ' ' + escHtml(getName()) +
     ' · 已运行 <b class="foot-days" id="footDays">' + days + '</b> 天' +
-    ' · 被访问 ' + store.get(VISIT_KEY, 0) +
+    ' · 被访问 ' + visitCount +
     ' 次 · 本机数据 ' + storageInfo() + 'KB';
   bindFootDays();
 }
@@ -2464,13 +2510,34 @@ function renderLog(){
            '</div>';
   }).join('');
 
-  /* 副标题报个总数，让人知道这窗口里装了多少条、能往下翻 */
+  /* 首页默认只露最近 3 条：「查看全部 N 条」展开整段，再点收起。
+     不再把内容塞进 340px 滚窗——访客进来的第一眼就该看到有东西。 */
   const sub = $('#logSub');
-  if (sub) sub.textContent = list.length + ' 条 · 可以往下滚';
-
-  /* 先把滚动条归零，避免重绘后停在中间某个奇怪的位置 */
   const sc = $('#logScroll');
-  if (sc) sc.scrollTop = 0;
+  const tg = $('#logToggle');
+  const N = Math.min(3, list.length);
+  const setSub = () => {
+    if (!sub) return;
+    sub.textContent = sc && sc.classList.contains('collapsed')
+      ? '共 ' + list.length + ' 条 · 先看最近 ' + N + ' 条'
+      : '共 ' + list.length + ' 条';
+  };
+  if (sc) sc.classList.add('collapsed');
+  setSub();
+  if (tg){
+    if (list.length > 3){
+      tg.style.display = '';
+      tg.textContent = '查看全部 ' + list.length + ' 条日志 ↓';
+      tg.onclick = () => {
+        const collapsed = sc.classList.toggle('collapsed');
+        tg.textContent = collapsed ? ('查看全部 ' + list.length + ' 条日志 ↓') : '收起日志 ↑';
+        setSub();
+        if (collapsed && sc.scrollIntoView) sc.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      };
+    }else{
+      tg.style.display = 'none';
+    }
+  }
 }
 renderLog();
 
@@ -3193,13 +3260,71 @@ window.addEventListener('scroll', () => {
   requestAnimationFrame(rpUpdate);
 }, { passive:true });
 
-function showBlogView(which){
+/* ---- 页面头（title / description / canonical / OG）：读文章时跟着文章走，关掉恢复首页 ---- */
+const META_BASE = (function(){
+  const get = sel => {
+    const el = document.querySelector(sel);
+    return el ? (el.getAttribute('content') || el.getAttribute('href') || '') : '';
+  };
+  return {
+    desc: get('meta[name="description"]'),
+    ogTitle: get('meta[property="og:title"]'),
+    ogDesc: get('meta[property="og:description"]'),
+    ogUrl: get('meta[property="og:url"]'),
+    twTitle: get('meta[name="twitter:title"]'),
+    twDesc: get('meta[name="twitter:description"]'),
+    canonical: get('link[rel="canonical"]')
+  };
+})();
+const SITE_ORIGIN = 'https://hhh-workbuddy-homepage.pages.dev';
+function setMeta(sel, val){
+  const el = document.querySelector(sel);
+  if (!el || val === undefined || val === null) return;
+  if (el.tagName === 'LINK') el.setAttribute('href', val);
+  else el.setAttribute('content', val);
+}
+/* 正文摘一段纯文字做 description：去掉代码块 / 图片 / 链接 / markdown 记号 */
+function postExcerpt(p, n){
+  const t = String(p.body || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*`_~|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t.slice(0, n || 110);
+}
+function applyPostMeta(p){
+  const url = SITE_ORIGIN + '/?post=' + encodeURIComponent(p.id);
+  const desc = postExcerpt(p, 120) || (getName() + ' 的博客文章');
+  const title = (p.title || '文章') + ' · ' + getName();
+  document.title = title;
+  setMeta('meta[name="description"]', desc);
+  setMeta('meta[property="og:title"]', title);
+  setMeta('meta[property="og:description"]', desc);
+  setMeta('meta[property="og:url"]', url);
+  setMeta('meta[name="twitter:title"]', title);
+  setMeta('meta[name="twitter:description"]', desc);
+  setMeta('link[rel="canonical"]', url);
+}
+function resetHomeMeta(){
+  document.title = getName() + ' · 个人主页';
+  setMeta('meta[name="description"]', META_BASE.desc);
+  setMeta('meta[property="og:title"]', META_BASE.ogTitle);
+  setMeta('meta[property="og:description"]', META_BASE.ogDesc);
+  setMeta('meta[property="og:url"]', META_BASE.ogUrl);
+  setMeta('meta[name="twitter:title"]', META_BASE.twTitle);
+  setMeta('meta[name="twitter:description"]', META_BASE.twDesc);
+  setMeta('link[rel="canonical"]', META_BASE.canonical);
+}
+function showBlogView(which, opts){
   $('#blogList').style.display   = which === 'list'   ? '' : 'none';
   $('#blogEditor').style.display = which === 'editor' ? '' : 'none';
   $('#blogView').style.display   = which === 'read'   ? '' : 'none';
   readBar.classList.toggle('on', which === 'read');
   if (which === 'read') rpUpdate();
-  syncUrl();
+  if (which !== 'read') resetHomeMeta();
+  syncUrl(opts);
 }
 
 /* ---- 状态角标：只有登录后才显示（访客看到的全是已发布的，标了没意义） ---- */
@@ -3610,7 +3735,7 @@ async function doShare(platform){
 
 /* ═══════════ 阅读 ═══════════ */
 
-function openPost(id){
+function openPost(id, opts){
   const p = posts.find(x => x.id === id);
   if (!p) return;
   viewPostId = id;
@@ -3659,7 +3784,8 @@ function openPost(id){
 
   $('#vBody').innerHTML = mdRender(String(p.body || ''));
   trySteamTitles();
-  showBlogView('read');
+  applyPostMeta(p);
+  showBlogView('read', { push: !(opts && opts.noPush) });
 }
 
 /* 置顶 / 取消置顶 */
@@ -3668,7 +3794,7 @@ function togglePin(){
   if (!p) return;
   const next = !p.pinned;
   setPostFlag(p.id, { pinned: next }).then(() => {
-    openPost(viewPostId);
+    openPost(viewPostId, { noPush: true });
     renderBlogList(); renderDrafts();
     toast(next ? '已置顶，列表里排最前' : '已取消置顶');
   }).catch(err => toast('操作失败：' + err.message));
@@ -3682,7 +3808,7 @@ function toggleShareable(){
   setPostFlag(p.id, { shareable: next }).then(() => {
     /* 关掉分享时如果分享面板正开着，顺手关掉免得尴尬 */
     if (!next) closeShare();
-    openPost(viewPostId);
+    openPost(viewPostId, { noPush: true });
     renderBlogList(); renderDrafts();
     toast(next ? '已开放分享' : '已关闭分享，别人看不到分享按钮了');
   }).catch(err => toast('操作失败：' + err.message));
@@ -3693,7 +3819,7 @@ function quickStatus(status){
   const p = posts.find(x => x.id === viewPostId);
   if (!p) return;
   setPostStatus(p.id, status).then(() => {
-    openPost(viewPostId);
+    openPost(viewPostId, { noPush: true });
     renderBlogList(); renderDrafts();
     toast({ draft: '已转为草稿', hidden: '已隐藏', published: '已发布' }[status] || '已更新');
   }).catch(err => toast('改状态失败：' + err.message));
@@ -3705,7 +3831,38 @@ $('#blogNew').addEventListener('click', () => {
   openEditor(null);
 });
 $('#edBack').addEventListener('click', () => { editingId = null; renderBlogList(); showBlogView('list'); });
-$('#vBack').addEventListener('click', () => { renderBlogList(); showBlogView('list'); });
+$('#vBack').addEventListener('click', () => {
+  /* 从列表点进来的 → 后退一步（历史那条自己消失）；直链进来的 → 直接回列表 */
+  if (history.state && history.state.post){ history.back(); return; }
+  renderBlogList(); showBlogView('list');
+});
+/* 浏览器返回键 / 手机返回手势：有 ?post= 就打开文章，没有就回到列表 */
+window.addEventListener('popstate', () => {
+  try{
+    const qs = new URLSearchParams(location.search);
+    const pid = qs.get('post');
+    const tab = qs.get('tab');
+    const curTab = document.querySelector('.tab.active');
+    if (pid){
+      const hit = posts.find(x => x.id === pid);
+      if (hit){
+        if (!curTab || curTab.dataset.tab !== 'blog') switchTab('blog');
+        openPost(pid, { noPush: true });
+      }else{
+        renderBlogList(); showBlogView('list');
+      }
+      return;
+    }
+    if (tab && TABS.includes(tab) && tab !== 'drafts'){
+      if (!curTab || curTab.dataset.tab !== tab) switchTab(tab);
+    }else if (curTab && curTab.dataset.tab !== 'home'){
+      /* 无参数 = 首页 */
+      switchTab('home');
+    }
+    renderBlogList();
+    showBlogView('list');
+  }catch(e){}
+});
 $('#vEdit').addEventListener('click', () => openEditor(viewPostId));
 $('#vToDraft').addEventListener('click', () => quickStatus('draft'));
 $('#vToHidden').addEventListener('click', () => quickStatus('hidden'));
@@ -6001,12 +6158,16 @@ function bindCopy(btnSel, source, okMsg){
   if (MODE.online){
     /* 有 token 但可能过期了，reloadPosts 里会验一次，401 自动退回访客 */
     if (adminToken) setAdmin(true);
-    await Promise.all([refreshProfileOnline(), reloadPosts()]);
+    await Promise.all([refreshProfileOnline(), reloadPosts(), refreshVisits()]);
     if (!isAdminUser) setAdmin(false);
   } else {
     /* 本地模式：没有登录这回事，直接放开写权限，体验跟以前一样 */
     document.body.classList.add('is-admin');
     setAdmin(true);
+    /* 没有后端就用本机计数兜底，标签也会显示「本机访问」 */
+    visitCount = bumpVisit();
+    renderStats();
+    renderFoot();
     /* 本地模式把老的 posts 也当作"线上"展示，草稿箱两块都能用 */
   }
 
@@ -6026,7 +6187,7 @@ function bindCopy(btnSel, source, okMsg){
       const hit = posts.find(x => x.id === pid);
       if (hit){
         switchTab('blog');
-        openPost(pid);
+        openPost(pid, { noPush: true });
         opened = true;
       }else{
         switchTab('blog');

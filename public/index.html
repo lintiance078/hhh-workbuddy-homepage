@@ -4,6 +4,14 @@
 <!-- deploy-trigger: 193809 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 首屏防闪：在主脚本（defer）执行前，按跟 app.js 一样的规则先把主题定下来 -->
+<script>
+(function(){try{
+  var t=JSON.parse(localStorage.getItem('theme')||'"auto"');
+  if(t!=="dark"&&t!=="light") t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  document.documentElement.dataset.theme=t;
+}catch(e){}})();
+</script>
 <title>林天策大王666 · 个人主页</title>
 <meta name="description" content="林天策大王666的个人主页 — 关于、便签、工具">
 <link rel="canonical" href="https://hhh-workbuddy-homepage.pages.dev/">
@@ -29,9 +37,10 @@
   林天策大王666个人主页 · 极简版
   四个板块：
   1. 主页   —— 一言、四宫格卡片、动态时间线
-     · 四宫格：上左「动态」(发了几篇文章) / 上右「真实到访」/ 下左「便签」/ 下右「待办」
+     · 四宫格：上左「动态」(发了几篇文章) / 上右「真实到访」/ 下左「便签·仅本机」/ 下右「待办·仅本机」
        单击显示数量文案，双击跳转到对应页面
-     · 真实到访按「一次进入」计：打开网页 +1，页面内刷新不涨（sessionStorage 去重）
+     · 真实到访：线上走 /api/visits（D1 计数，一个会话 +1）；本地模式退回本机计数
+     · 折腾日志首页默认露最近 3 条，点「查看全部」展开，不再藏进 340px 滚窗
      · 建站天数已移除，页脚仍显示运行天数
   2. 关于   —— 自我介绍、联系方式、赞赏收款码（合并）
   3. 便签   —— 便签墙 + 待办清单（合并，数据互通）
@@ -102,7 +111,7 @@
 @media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
 </style>
 <!--FA-LOCAL-END-->
-<link rel="stylesheet" href="app.css?v=8673f7b1">
+<link rel="stylesheet" href="app.css?v=373dfb34">
 </head>
 <body>
 
@@ -182,17 +191,18 @@
     <!-- ===== 主页 ===== -->
     <section class="panel active" data-panel="home">
       <p class="hitokoto" id="hitokoto">正在取一句话…</p>
-      <!-- 四宫格卡片：上左=动态（文章数） 上右=真实到访 下左=便签 下右=待办
-           单击显示数量，双击跳到对应页面 -->
+      <!-- 四宫格卡片：上左=动态（文章数） 上右=真实到访（服务端计数）
+           下左=便签（仅本机） 下右=待办（仅本机） 单击显示数量，双击跳到对应页面 -->
       <div class="stats" id="stats"></div>
       <div class="box log-box">
         <div class="log-head">
           <h3>最近在折腾</h3>
           <span class="log-sub" id="logSub"></span>
         </div>
-        <div class="log-scroll" id="logScroll" tabindex="0" role="region" aria-label="折腾日志，可滚动">
+        <div class="log-scroll collapsed" id="logScroll">
           <div id="timeline"></div>
         </div>
+        <div class="log-more"><button class="btn" id="logToggle" type="button">查看全部日志</button></div>
       </div>
     </section>
 
@@ -1012,6 +1022,6 @@
     <p class="sh-hint">微信 / QQ 里没有网页分享接口，点「复制链接」再粘贴给朋友就行</p>
   </div>
 </div>
-<script src="app.js?v=e7ef7949" defer></script>
+<script src="app.js?v=8e6df761" defer></script>
 </body>
 </html>

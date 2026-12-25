@@ -222,19 +222,12 @@ html[data-layout="wide"] .wrap{max-width:1080px}
 .log-head h3{margin-bottom:0}
 .log-sub{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 
-/* 滚动窗口：桌面 340px，手机矮一点。
-   overscroll-behavior 防止滚到底之后把整页一起带走（手机上特别烦）。 */
-.log-scroll{
-  max-height:340px;overflow-y:auto;overscroll-behavior:contain;
-  padding-right:6px;margin-top:8px;
-  /* 上下淡出，暗示"下面还有" */
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);
-  mask-image:linear-gradient(180deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);
-}
-.log-scroll::-webkit-scrollbar{width:5px}
-.log-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.log-scroll::-webkit-scrollbar-thumb:hover{background:var(--muted)}
-.log-scroll{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+/* 折腾日志：首页默认只露最近 3 条（折叠态），点「查看全部」再整段展开。
+   不再用 340px 滚窗把内容藏起来——访客一进来就能看到有什么。 */
+.log-scroll{margin-top:8px}
+.log-scroll.collapsed .log-item:nth-child(n+4){display:none}
+.log-more{margin-top:12px;text-align:center}
+.log-more .btn{font-size:13px;padding:6px 16px}
 
 /* 每条日志：日期 + 标题 + 正文 */
 .log-item{padding-bottom:15px;border-bottom:1px dashed var(--line);margin-bottom:15px}
@@ -527,7 +520,6 @@ html[data-layout="wide"] .wrap{max-width:1080px}
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
         }
 
         #tool-aiimg{
@@ -2206,9 +2198,6 @@ body.cur-trail .trail-dot{display:block}
   .panel{padding:20px 18px 22px}
   .stats{grid-template-columns:repeat(2,1fr)}
   .qr-row{grid-template-columns:1fr}
-  /* 折腾日志：手机上窗口矮一点，不然一屏全被它占了，
-     下面的东西得滑半天才看见 */
-  .log-scroll{max-height:280px}
   .log-item p{font-size:12.5px;line-height:1.7}
   .log-item h4{font-size:13px}
   /* 窄屏也走 auto-fill 自动减列，卡片不会被拉大 */
@@ -2272,7 +2261,6 @@ body.cur-trail .trail-dot{display:block}
   html .stats .stat b{font-size:18px}
 }
 @container log (max-width:520px){
-  .log-scroll{max-height:280px}
   .log-item p{font-size:12.5px;line-height:1.7}
 }
 
