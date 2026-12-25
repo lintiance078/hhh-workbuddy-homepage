@@ -3339,18 +3339,59 @@ function statusBadge(p){
 }
 
 /* ---- 列表 / 网格 / 瀑布流：三种模式结构各不相同 ---- */
+/* ---- 博客筛选 / 分页状态（只活在当前页面，不存 localStorage） ---- */
+let blogQuery = '', blogTag = '', blogYear = '', blogPage = 1;
+const BLOG_PAGE_SIZE = 6;
+
+function visiblePosts(){
+  return (isAdminUser ? posts : posts.filter(p => (p.status || 'published') === 'published'))
+    .slice().sort((a, b) =>
+      ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.updated || 0) - (a.updated || 0))
+    );
+}
+function postMatchesFilter(p, q){
+  if (blogTag && !(p.tags || []).includes(blogTag)) return false;
+  if (blogYear && String(new Date(p.updated || p.created || 0).getFullYear()) !== blogYear) return false;
+  if (q){
+    const hay = ((p.title || '') + '\n' + (p.tags || []).join(' ') + '\n' + (p.body || '')).toLowerCase();
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+  }
+  return true;
+}
 function renderBlogList(){
   const wrap = $('#postCards');
   wrap.innerHTML = '';
   wrap.className = 'blog-cards bv-' + blogViewMode;
 
   /* 访客只看到已发布的；登录后看全部（含草稿、隐藏） */
-  const visible = isAdminUser ? posts : posts.filter(p => (p.status || 'published') === 'published');
+  const all = visiblePosts();
 
-  /* 排序：置顶的永远在最前面，同组内按更新时间倒序 */
-  visible.slice().sort((a, b) =>
-    ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.updated || 0) - (a.updated || 0))
-  ).forEach((p, idx) => {
+  /* 标签芯片 + 年份下拉：基于全部可见文章统计，不随当前筛选变化 */
+  const tagCount = {};
+  all.forEach(p => (p.tags || []).forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+  if (blogTag && !tagCount[blogTag]) blogTag = '';
+  const chips = $('#blogTagChips');
+  if (chips){
+    const names = Object.keys(tagCount).sort((a, b) => (tagCount[b] - tagCount[a]) || a.localeCompare(b));
+    chips.innerHTML = names.map(t =>
+      '<button type="button" class="bf-tag' + (t === blogTag ? ' on' : '') + '" data-tag="' + escHtml(t) + '">' +
+      escHtml(t) + '<i>' + tagCount[t] + '</i></button>').join('');
+  }
+  const ysel = $('#blogYear');
+  if (ysel){
+    const years = [...new Set(all.map(p => String(new Date(p.updated || p.created || 0).getFullYear())))].sort().reverse();
+    if (blogYear && !years.includes(blogYear)) blogYear = '';
+    ysel.innerHTML = '<option value="">全部年份</option>' + years.map(y =>
+      '<option value="' + y + '"' + (y === blogYear ? ' selected' : '') + '>' + y + ' 年</option>').join('');
+  }
+
+  const q = blogQuery.trim();
+  const filtered = all.filter(p => postMatchesFilter(p, q));
+  const pages = Math.max(1, Math.ceil(filtered.length / BLOG_PAGE_SIZE));
+  blogPage = Math.min(Math.max(1, blogPage), pages);
+  const pageItems = filtered.slice((blogPage - 1) * BLOG_PAGE_SIZE, blogPage * BLOG_PAGE_SIZE);
+
+  pageItems.forEach((p, idx) => {
     const card = document.createElement('div');
     card.className = 'post-card' + (p.pinned ? ' is-pinned' : '');
     const plain = String(p.body || '').replace(/^@steam\s+\S+.*$/gm, '').replace(/[#>*`~\[\]()!-]/g, '');
@@ -3419,10 +3460,97 @@ function renderBlogList(){
     }
     wrap.appendChild(card);
   });
-  $('#blogEmpty').style.display = visible.length ? 'none' : '';
-  $('#postCount').textContent = visible.length ? ' ' + visible.length + ' 篇' : '';
+
+  /* 空状态 / 结果提示 / 分页 */
+  const emptyEl = $('#blogEmpty');
+  emptyEl.style.display = filtered.length ? 'none' : '';
+  emptyEl.textContent = all.length
+    ? '没有符合条件的文章，换个关键词或清掉筛选试试'
+    : '还没写过文章，点右上角「写文章」开张';
+
+  const resEl = $('#blogResult');
+  if (resEl){
+    const filtering = !!(q || blogTag || blogYear);
+    resEl.hidden = !filtering;
+    resEl.textContent = filtering
+      ? '找到 ' + filtered.length + ' 篇' + (pages > 1 ? ' · 第 ' + blogPage + '/' + pages + ' 页' : '')
+      : '';
+  }
+  const pager = $('#blogPager');
+  if (pager){
+    if (pages <= 1){
+      pager.innerHTML = '';
+    }else{
+      let ph = '<button class="btn" data-page="' + (blogPage - 1) + '"' + (blogPage === 1 ? ' disabled' : '') + '>上一页</button>';
+      for (let i = 1; i <= pages; i++){
+        ph += '<button class="btn' + (i === blogPage ? ' primary' : '') + '" data-page="' + i + '">' + i + '</button>';
+      }
+      ph += '<button class="btn" data-page="' + (blogPage + 1) + '"' + (blogPage === pages ? ' disabled' : '') + '>下一页</button>';
+      pager.innerHTML = ph;
+    }
+  }
+
+  $('#postCount').textContent = all.length ? ' ' + all.length + ' 篇' : '';
   /* 主页动态卡片跟着变 */
   if (typeof renderStats === 'function') renderStats();
+}
+
+/* 筛选控件的事件绑定（只绑一次） */
+(function bindBlogFilter(){
+  const q = $('#blogSearch');
+  if (q){
+    let tmr = null;
+    q.addEventListener('input', () => {
+      clearTimeout(tmr);
+      tmr = setTimeout(() => { blogQuery = q.value; blogPage = 1; renderBlogList(); }, 180);
+    });
+  }
+  const y = $('#blogYear');
+  if (y) y.addEventListener('change', () => { blogYear = y.value; blogPage = 1; renderBlogList(); });
+  const chips = $('#blogTagChips');
+  if (chips) chips.addEventListener('click', e => {
+    const b = e.target.closest('.bf-tag');
+    if (!b) return;
+    blogTag = (blogTag === b.dataset.tag) ? '' : b.dataset.tag;
+    blogPage = 1;
+    renderBlogList();
+  });
+  const pager = $('#blogPager');
+  if (pager) pager.addEventListener('click', e => {
+    const b = e.target.closest('button[data-page]');
+    if (!b || b.disabled) return;
+    blogPage = parseInt(b.dataset.page, 10) || 1;
+    renderBlogList();
+    const list = $('#blogList');
+    if (list && list.scrollIntoView) list.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+})();
+
+/* 阅读页底部：上一篇 / 下一篇 + 相关推荐（同标签优先，没有就按新旧） */
+function renderPostRelated(cur){
+  const box = $('#vRelated');
+  if (!box) return;
+  const list = visiblePosts();
+  const idx = list.findIndex(x => x.id === cur.id);
+  const prev = idx > 0 ? list[idx - 1] : null;
+  const next = (idx >= 0 && idx < list.length - 1) ? list[idx + 1] : null;
+  const rel = list.filter(p => p.id !== cur.id).map(p => ({
+    p, shared: (p.tags || []).filter(t => (cur.tags || []).includes(t)).length
+  })).sort((a, b) => (b.shared - a.shared) || ((b.p.updated || 0) - (a.p.updated || 0)))
+    .slice(0, 3).map(x => x.p);
+
+  let h = '<div class="vr-links">';
+  h += prev ? '<button type="button" class="btn" data-post="' + escHtml(prev.id) + '">← 上一篇：' + escHtml(prev.title) + '</button>' : '<span></span>';
+  h += next ? '<button type="button" class="btn" data-post="' + escHtml(next.id) + '">下一篇：' + escHtml(next.title) + ' →</button>' : '<span></span>';
+  h += '</div>';
+  if (rel.length){
+    h += '<div class="vr-rel"><h4>相关推荐</h4><ul>' + rel.map(p =>
+      '<li><button type="button" data-post="' + escHtml(p.id) + '">' + escHtml(p.title) +
+      '<span class="vr-date">' + escHtml(fmtPostDate(p.updated || p.created)) + '</span></button></li>').join('') + '</ul></div>';
+  }
+  box.innerHTML = h;
+  box.querySelectorAll('button[data-post]').forEach(b =>
+    b.addEventListener('click', () => openPost(b.dataset.post)));
 }
 
 /* ---- 编辑器 ---- */
@@ -3784,6 +3912,7 @@ function openPost(id, opts){
 
   $('#vBody').innerHTML = mdRender(String(p.body || ''));
   trySteamTitles();
+  renderPostRelated(p);
   applyPostMeta(p);
   showBlogView('read', { push: !(opts && opts.noPush) });
 }

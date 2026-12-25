@@ -15,6 +15,7 @@
 <title>林天策大王666 · 个人主页</title>
 <meta name="description" content="林天策大王666的个人主页 — 关于、便签、工具">
 <link rel="canonical" href="https://hhh-workbuddy-homepage.pages.dev/">
+<link rel="alternate" type="application/rss+xml" title="林天策大王666 · 博客 RSS" href="https://hhh-workbuddy-homepage.pages.dev/rss.xml">
 <meta property="og:title" content="林天策大王666 · 个人主页">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="林天策大王666">
@@ -111,7 +112,7 @@
 @media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
 </style>
 <!--FA-LOCAL-END-->
-<link rel="stylesheet" href="app.css?v=373dfb34">
+<link rel="stylesheet" href="app.css?v=d139981c">
 </head>
 <body>
 
@@ -215,7 +216,16 @@
           <h2 class="blog-h">文章<span id="postCount" class="muted-count"></span></h2>
           <button class="btn primary need-admin" id="blogNew">写文章</button>
         </div>
+        <div class="blog-filter" id="blogFilter">
+          <div class="bf-row">
+            <input id="blogSearch" class="bf-search" type="search" placeholder="搜标题 / 正文 / 标签…" aria-label="搜索文章" autocomplete="off">
+            <select id="blogYear" class="bf-year" aria-label="按年份筛选"><option value="">全部年份</option></select>
+          </div>
+          <div class="bf-tags" id="blogTagChips" role="group" aria-label="按标签筛选"></div>
+        </div>
+        <p class="blog-result" id="blogResult" hidden></p>
         <div id="postCards"></div>
+        <div class="pager" id="blogPager"></div>
         <p class="empty" id="blogEmpty" style="display:none">还没写过文章，点右上角「写文章」开张</p>
       </div>
 
@@ -262,6 +272,7 @@
         <h1 id="vTitle" class="v-title"></h1>
         <p id="vMeta" class="v-meta"></p>
         <div id="vBody" class="md-view"></div>
+        <div id="vRelated" class="v-related"></div>
       </div>
 
     </section>
@@ -1022,6 +1033,6 @@
     <p class="sh-hint">微信 / QQ 里没有网页分享接口，点「复制链接」再粘贴给朋友就行</p>
   </div>
 </div>
-<script src="app.js?v=8e6df761" defer></script>
+<script src="app.js?v=f506cc5e" defer></script>
 </body>
 </html>

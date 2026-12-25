@@ -2292,3 +2292,31 @@ body.cur-trail .trail-dot{display:block}
   }
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 }
+
+/* ---- 博客：搜索 / 标签 / 年份 / 分页 / 相关推荐 ---- */
+.blog-filter{margin:12px 0 4px;display:flex;flex-direction:column;gap:8px}
+.bf-row{display:flex;gap:8px;align-items:center}
+.bf-search{flex:1;min-width:0;padding:8px 12px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card);font-size:13.5px;font-family:inherit;color:var(--text);outline:none;transition:border-color .15s}
+.bf-search:focus{border-color:var(--accent)}
+.bf-year{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  font-size:13px;font-family:inherit;color:var(--text);outline:none}
+.bf-tags{display:flex;flex-wrap:wrap;gap:6px}
+.bf-tag{padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}
+.bf-tag:hover{color:var(--text);border-color:var(--muted)}
+.bf-tag.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.bf-tag i{font-style:normal;opacity:.7;margin-left:3px;font-size:11px}
+.blog-result{margin:6px 0 2px;font-size:12px;color:var(--muted)}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:16px;flex-wrap:wrap}
+.pager .btn{padding:5px 12px;font-size:12.5px}
+.v-related{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.vr-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vr-links .btn{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr-rel{margin-top:18px}
+.vr-rel h4{font-size:13.5px;margin:0 0 10px}
+.vr-rel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.vr-rel button{background:none;border:none;padding:2px 0;cursor:pointer;font-family:inherit;
+  font-size:13.5px;color:var(--accent);text-align:left}
+.vr-rel button:hover{text-decoration:underline}
+.vr-date{font-style:normal;margin-left:8px;font-size:11.5px;color:var(--muted)}
