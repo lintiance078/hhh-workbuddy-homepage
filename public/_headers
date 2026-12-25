@@ -1,0 +1,30 @@
+# Cloudflare Pages 缓存策略
+# css / js 文件名带 ?v=内容hash，内容一变 URL 就变，所以可以放心一年强缓存。
+# 图片文件名不带版本号，缓存 7 天，换了图最多一周内自动更新。
+
+/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/app-aiimg.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/avatar.webp
+  Cache-Control: public, max-age=604800
+
+/avatar.png
+  Cache-Control: public, max-age=604800
+
+/og-cover.png
+  Cache-Control: public, max-age=604800
+
+/weixin_qr.webp
+  Cache-Control: public, max-age=604800
+
+/alipay_qr.webp
+  Cache-Control: public, max-age=604800
+
+/robots.txt
+  Cache-Control: public, max-age=86400
