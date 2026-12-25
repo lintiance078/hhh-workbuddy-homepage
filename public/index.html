@@ -3,6 +3,7 @@
 <head>
 <!-- deploy-trigger: 193809 -->
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https: http:; font-src 'self' data:; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- 首屏防闪：在主脚本（defer）执行前，按跟 app.js 一样的规则先把主题定下来 -->
 <script>
@@ -112,7 +113,7 @@
 @media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
 </style>
 <!--FA-LOCAL-END-->
-<link rel="stylesheet" href="app.css?v=a04bdbc5">
+<link rel="stylesheet" href="app.css?v=b37329cb">
 </head>
 <body>
 
@@ -127,7 +128,7 @@
 
 <!-- 设置弹窗（折叠分组） -->
 <div class="settings-mask" id="fxMask">
-  <div class="settings-modal">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-label="设置">
     <div class="sm-head">
       <h3>设置</h3>
       <button class="icon-btn" id="fxClose" aria-label="关闭设置">
@@ -173,12 +174,12 @@
     </header>
 
     <!-- ===== Tabs ===== -->
-    <nav class="tabs" id="tabs">
-      <button class="tab active" data-tab="home"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 10v10h13V10"/></svg></span>主页</button>
-      <button class="tab" data-tab="blog"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>博客</button>
-      <button class="tab" data-tab="about"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2"/></svg></span>关于</button>
-      <button class="tab" data-tab="tools"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.4 5.4L4 17l3 3 5.1-5.1a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg></span>工具</button>
-      <button class="tab need-admin" data-tab="drafts"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2H9l2 2h7.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span>草稿箱</button>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="主导航">
+      <button class="tab active" data-tab="home" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" tabindex="0"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.2 12 3l9 8.2"/><path d="M5.5 10v10h13V10"/></svg></span>主页</button>
+      <button class="tab" data-tab="blog" role="tab" id="tab-blog" aria-controls="panel-blog" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>博客</button>
+      <button class="tab" data-tab="about" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2"/></svg></span>关于</button>
+      <button class="tab" data-tab="tools" role="tab" id="tab-tools" aria-controls="panel-tools" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.4 5.4L4 17l3 3 5.1-5.1a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg></span>工具</button>
+      <button class="tab need-admin" data-tab="drafts" role="tab" id="tab-drafts" aria-controls="panel-drafts" aria-selected="false" tabindex="-1"><span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2H9l2 2h7.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span>草稿箱</button>
     </nav>
 
     <!-- 管理条：登录后才显示 -->
@@ -208,7 +209,7 @@
     </section>
 
     <!-- ===== 博客（文章列表 / 编辑器 / 阅读 三视图） ===== -->
-    <section class="panel" data-panel="blog">
+    <section class="panel" data-panel="blog" role="tabpanel" id="panel-blog" aria-labelledby="tab-blog" tabindex="0">
 
       <!-- 列表 -->
       <div id="blogList">
@@ -269,7 +270,7 @@
             <button class="btn danger need-admin" id="vDelete">删除</button>
           </div>
         </div>
-        <h1 id="vTitle" class="v-title"></h1>
+        <h2 id="vTitle" class="v-title"></h2>
         <p id="vMeta" class="v-meta"></p>
         <div id="vBody" class="md-view"></div>
         <div id="vRelated" class="v-related"></div>
@@ -278,7 +279,7 @@
     </section>
 
     <!-- ===== 关于（含赞赏） ===== -->
-    <section class="panel" data-panel="about">
+    <section class="panel" data-panel="about" role="tabpanel" id="panel-about" aria-labelledby="tab-about" tabindex="0">
       <div class="about-flex">
         <div class="box" style="margin-top:0">
           <h3>关于我</h3>
@@ -340,7 +341,7 @@
     </section>
 
     <!-- ===== 草稿箱（仅管理员可见）：线上文章 / 本地草稿 两块 ===== -->
-    <section class="panel" data-panel="drafts">
+    <section class="panel" data-panel="drafts" role="tabpanel" id="panel-drafts" aria-labelledby="tab-drafts" tabindex="0">
       <div class="db-sec">
         <div class="db-head">
           <h3>☁ 线上文章 <span class="n" id="dbCloudN">0</span></h3>
@@ -364,7 +365,7 @@
     </section>
 
     <!-- ===== 工具（卡牌入口：九张卡一组排下来，不再分组） ===== -->
-    <section class="panel" data-panel="tools">
+    <section class="panel" data-panel="tools" role="tabpanel" id="panel-tools" aria-labelledby="tab-tools" tabindex="0">
       <div id="toolHome">
         <div class="sec-head"><b>工具箱</b><span class="sec-sub">点卡片进入</span></div>
 
@@ -769,7 +770,7 @@
         <button type="button" class="btn tool-back" data-back="1">← 返回工具箱</button>
 <div class="container">
         <header>
-            <h1><i class="fas fa-robot"></i> AI文生图程序</h1>
+            <h2><i class="fas fa-robot"></i> AI文生图程序</h2>
             <p class="subtitle">使用AI生成图像，支持自定义API URL和模型名称</p>
             <button class="btn-icon settings-btn" id="settingsBtn" title="设置">
                 <i class="fas fa-cog"></i>
@@ -785,6 +786,7 @@
                 </label>
                 <div class="input-with-btn">
                     <input autocomplete="off" id="apiKey" placeholder="输入您的API Key" type="password">
+                    <p class="ai-key-note">Key 只保存在这台浏览器的 localStorage 里，不会上传到别处；公用电脑用完记得清掉。</p>
                     <button class="btn-icon" id="toggleKeyBtn" title="显示 / 隐藏">
                         <i class="fas fa-eye" id="toggleKeyIcon"></i>
                     </button>
@@ -878,7 +880,7 @@
 
     <!-- ================= 设置抽屉 ================= -->
     <div class="drawer-mask" id="drawerMask"></div>
-    <aside class="drawer" id="settingsDrawer">
+    <aside class="drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-label="设置">
         <div class="drawer-header">
             <h2><i class="fas fa-sliders-h"></i> 设置</h2>
             <button class="btn-icon" id="drawerClose" title="关闭"><i class="fas fa-times"></i></button>
@@ -996,7 +998,7 @@
 
 <!-- ===== 命令面板 ===== -->
 <div class="cmdk-mask" id="cmdkMask">
-  <div class="cmdk-box">
+  <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="命令面板">
     <input id="cmdkInput" type="text" placeholder="输入命令，回车执行…" autocomplete="off">
     <div class="cmdk-list" id="cmdkList"></div>
   </div>
@@ -1004,7 +1006,7 @@
 
 <!-- ===== 复制提示弹窗：密文必须连密钥一起发 ===== -->
 <div class="settings-mask" id="copyMask">
-  <div class="settings-modal copy-modal">
+  <div class="settings-modal copy-modal" role="dialog" aria-modal="true" aria-label="复制密文">
     <div class="sm-head">
       <h3>复制密文</h3>
       <button class="icon-btn" id="copyClose" aria-label="关闭">×</button>
@@ -1020,7 +1022,7 @@
 
 <!-- ═══ 资料编辑弹窗（双击头像打开） ═══ -->
 <div class="settings-mask" id="profileMask">
-  <div class="settings-modal">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-label="编辑个人资料">
     <div class="sm-head">
       <h3>编辑个人资料</h3>
       <button class="icon-btn" id="pfClose" aria-label="关闭">
@@ -1069,6 +1071,6 @@
     <p class="sh-hint">微信 / QQ 里没有网页分享接口，点「复制链接」再粘贴给朋友就行</p>
   </div>
 </div>
-<script src="app.js?v=463debf4" defer></script>
+<script src="app.js?v=75e10678" defer></script>
 </body>
 </html>

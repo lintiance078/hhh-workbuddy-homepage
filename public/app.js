@@ -1025,8 +1025,12 @@ function switchTab(id){
     if (!TABS.includes(id)) id = 'home';
     /* 草稿箱只有管理员能进，别人就算改地址也回主页 */
     if (id === 'drafts' && document.body.classList.contains('is-admin') === false) id = 'home';
-    document.querySelectorAll('.tab').forEach(t =>
-      t.classList.toggle('active', t.dataset.tab === id));
+    document.querySelectorAll('.tab').forEach(t => {
+      const on = t.dataset.tab === id;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
     document.querySelectorAll('.panel').forEach(p =>
       p.classList.toggle('active', p.dataset.panel === id));
     if (id === 'tools') showTool(null);
@@ -1037,6 +1041,17 @@ function switchTab(id){
 }
 document.querySelectorAll('.tab').forEach(t =>
   t.addEventListener('click', () => switchTab(t.dataset.tab)));
+/* 标签页键盘：左右方向键切换并把焦点带过去 */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const list = [...document.querySelectorAll('.tab')].filter(x => x.offsetParent !== null);
+  const i = list.indexOf(t);
+  if (i < 0) return;
+  e.preventDefault();
+  const next = list[(i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
+  switchTab(next.dataset.tab);
+  next.focus();
+}));
 
 /* ═══════════ 工具页：卡牌 → 子界面 ═══════════ */
 const TOOL_VIEWS = ['cipher','notes','todos','qrcode','codec','json','timestamp','color','text','aiimg'];
@@ -6504,4 +6519,49 @@ function bindCopy(btnSel, source, okMsg){
     const last = store.get('tab', 'home');
     if (last && last !== 'drafts') switchTab(last);
   }
+})();
+
+/* ═══════════ 弹窗焦点管理（P2 无障碍） ═══════════
+   打开时把焦点送进弹窗、Tab 在弹窗内循环；关闭后焦点回到打开前的位置 */
+(function modalA11y(){
+  const SEL = '#fxMask, #settingsDrawer, #profileMask, #shMask, #copyMask, #cmdkMask';
+  const last = new WeakMap();
+  let cur = null;
+  const isOpen = el => el.classList.contains('open');
+  const focusables = el => [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+    .filter(x => x.offsetParent !== null);
+  function onOpen(el){
+    if (cur === el) return;
+    last.set(el, document.activeElement);
+    cur = el;
+    setTimeout(() => {
+      if (!isOpen(el) || cur !== el) return;
+      if (el.contains(document.activeElement)) return;
+      const f = focusables(el);
+      if (f.length) f[0].focus();
+    }, 80);
+  }
+  function onClose(el){
+    if (cur !== el) return;
+    cur = null;
+    const prev = last.get(el);
+    if (prev && document.contains(prev) && prev.focus){ try{ prev.focus(); }catch(e){} }
+  }
+  try{
+    const obs = new MutationObserver(muts => {
+      for (const m of muts){
+        const el = m.target;
+        if (isOpen(el)) onOpen(el); else if (cur === el) onClose(el);
+      }
+    });
+    document.querySelectorAll(SEL).forEach(el => obs.observe(el, { attributes: true, attributeFilter: ['class'] }));
+  }catch(e){}
+  document.addEventListener('keydown', e => {
+    if (!cur || e.key !== 'Tab' || !isOpen(cur)) return;
+    const f = focusables(cur);
+    if (!f.length) return;
+    const first = f[0], lastEl = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl){ e.preventDefault(); first.focus(); }
+  });
 })();
