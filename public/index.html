@@ -114,7 +114,7 @@
 @media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
 </style>
 <!--FA-LOCAL-END-->
-<link rel="stylesheet" href="app.css?v=bda324dc">
+<link rel="stylesheet" href="app.css?v=822b6bc5">
 </head>
 <body>
 
@@ -329,8 +329,12 @@
       </div>
 
       <div class="box friends-box" id="friendsBox" hidden>
-        <h3>友情链接</h3>
+        <div class="friends-head">
+          <h3>友情链接</h3>
+          <button class="btn fr-manage-btn need-admin" id="frManageBtn" type="button">管理友链</button>
+        </div>
         <div class="friend-list" id="friendList"></div>
+        <p class="friends-empty" id="friendsEmpty" hidden>还没有友链，点右上角「管理友链」加一条。</p>
       </div>
 
       <div class="qr-mini">
@@ -1077,6 +1081,43 @@
   </div>
 </div>
 
+<!-- ═══ 友链管理弹窗（仅管理员） ═══ -->
+<div class="settings-mask" id="frMask">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-label="管理友链">
+    <div class="sm-head">
+      <h3>管理友链</h3>
+      <button class="icon-btn" id="frClose" aria-label="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="pf-tip">在这儿新增、改字、调顺序。排序数字越小越靠前，改完立刻生效。</p>
+
+    <div class="fr-form">
+      <input type="hidden" id="frId" value="">
+      <div class="fr-form-row">
+        <input class="pf-input" id="frName" type="text" maxlength="30" placeholder="站点名（必填）" aria-label="站点名">
+        <input class="pf-input" id="frUrl" type="url" maxlength="300" placeholder="https://...（必填）" aria-label="网址">
+      </div>
+      <div class="fr-form-row fr-form-row2">
+        <input class="pf-input" id="frDesc" type="text" maxlength="80" placeholder="一句话描述（可不填）" aria-label="描述">
+        <input class="pf-input fr-sort" id="frSort" type="number" step="1" value="0" placeholder="排序" aria-label="排序（数字越小越靠前）">
+      </div>
+      <div class="btn-row fr-form-btns">
+        <button class="btn primary" id="frSave" type="button">添加友链</button>
+        <button class="btn" id="frCancelEdit" type="button" hidden>取消编辑</button>
+        <span class="fr-tip" id="frTip" role="status"></span>
+      </div>
+    </div>
+
+    <div class="fr-list-head">
+      <span>已有友链</span>
+      <span class="fr-count" id="frCount"></span>
+    </div>
+    <div class="fr-list" id="frList"></div>
+    <p class="empty" id="frEmpty" style="display:none">还没有友链，上面加第一条吧</p>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- 分享面板：点「分享」从底部弹出 -->
@@ -1098,6 +1139,6 @@
     <p class="sh-hint">微信 / QQ 里没有网页分享接口，点「复制链接」再粘贴给朋友就行</p>
   </div>
 </div>
-<script src="app.js?v=ac18d305" defer></script>
+<script src="app.js?v=f4035d27" defer></script>
 </body>
 </html>

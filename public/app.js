@@ -1926,6 +1926,7 @@ async function api(path, opts = {}){
 
 /* ---- 登录态切换：整个页面的"能不能编辑"都靠 body.is-admin 这一个类 ---- */
 function setAdmin(on){
+  const changed = isAdminUser !== !!on;
   isAdminUser = !!on;
   document.body.classList.toggle('is-admin', isAdminUser);
   if (!on){
@@ -1936,6 +1937,11 @@ function setAdmin(on){
   }
   const who = $('#adminWho');
   if (who) who.textContent = isAdminUser ? '已登录 · 可以写文章了' : '';
+  /* 登录态变了：友链区要跟着露出/收起管理入口（登出重绘就够，登录再拉一次最新） */
+  if (changed){
+    if (isAdminUser) loadFriends();
+    else if (typeof renderFriends === 'function') renderFriends();
+  }
 }
 /* ═══════════ 神秘入口：藏在页脚「建站天数」上 ═══════════
  *
@@ -2944,22 +2950,159 @@ async function loadMessages(force){
 })();
 
 /* ═══════════ 友链 ═══════════ */
+let friendList = [];
+function renderFriends(){
+  const box = $('#friendsBox');
+  if (!box) return;
+  /* 访客没友链就整块藏起来；管理员要留着入口，空态也显示 */
+  if (!friendList.length && !isAdminUser){ box.hidden = true; return; }
+  box.hidden = false;
+  const el = $('#friendList');
+  if (el){
+    el.innerHTML = friendList.map(f =>
+      '<a class="friend-item" href="' + escHtml(f.url) + '" target="_blank" rel="noopener">' +
+      '<b>' + escHtml(f.name) + '</b>' + (f.desc ? '<span>' + escHtml(f.desc) + '</span>' : '') + '</a>').join('');
+  }
+  const empty = $('#friendsEmpty');
+  if (empty) empty.hidden = friendList.length > 0;
+  renderFriendAdmin();
+}
 async function loadFriends(){
   const box = $('#friendsBox');
   if (!box) return;
   try{
     const d = await api('/api/friends', { timeout: 8000 });
-    const list = (d && d.friends) || [];
-    if (!list.length){ box.hidden = true; return; }
-    const el = $('#friendList');
-    if (el){
-      el.innerHTML = list.map(f =>
-        '<a class="friend-item" href="' + escHtml(f.url) + '" target="_blank" rel="noopener">' +
-        '<b>' + escHtml(f.name) + '</b>' + (f.desc ? '<span>' + escHtml(f.desc) + '</span>' : '') + '</a>').join('');
-    }
-    box.hidden = false;
+    friendList = (d && d.friends) || [];
+    renderFriends();
   }catch(e){ /* 没接口就不显示 */ }
 }
+
+/* ---- 友链管理弹窗（仅管理员）：新增 / 编辑 / 删除都在这里 ---- */
+let frEditing = 0;
+function frSetTip(t){ const el = $('#frTip'); if (el) el.textContent = t || ''; }
+function renderFriendAdmin(){
+  const list = $('#frList');
+  if (!list) return;
+  list.innerHTML = '';
+  const cnt = $('#frCount');
+  if (cnt) cnt.textContent = friendList.length ? friendList.length + ' 条' : '';
+  const empty = $('#frEmpty');
+  if (empty) empty.style.display = friendList.length ? 'none' : '';
+  friendList.forEach(f => {
+    const it = document.createElement('div');
+    it.className = 'fr-item' + (String(frEditing) === String(f.id) ? ' editing' : '');
+    const main = document.createElement('div');
+    main.className = 'fr-item-main';
+    const nm = document.createElement('b'); nm.textContent = f.name || '';
+    const meta = document.createElement('span'); meta.className = 'fr-item-meta'; meta.textContent = f.url || '';
+    main.appendChild(nm); main.appendChild(meta);
+    if (f.desc){
+      const ds = document.createElement('span'); ds.className = 'fr-item-desc'; ds.textContent = f.desc;
+      main.appendChild(ds);
+    }
+    const sort = document.createElement('span');
+    sort.className = 'fr-item-sort';
+    sort.textContent = '排序 ' + (parseInt(f.sort, 10) || 0);
+    sort.title = '数字越小越靠前';
+    const acts = document.createElement('div'); acts.className = 'fr-item-acts';
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.className = 'fr-mini'; edit.textContent = '编辑'; edit.dataset.frEdit = f.id;
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'fr-mini danger'; del.textContent = '删除'; del.dataset.frDel = f.id;
+    acts.appendChild(edit); acts.appendChild(del);
+    it.appendChild(main); it.appendChild(sort); it.appendChild(acts);
+    list.appendChild(it);
+  });
+}
+function frResetForm(){
+  frEditing = 0;
+  ['#frId', '#frName', '#frUrl', '#frDesc'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+  const so = $('#frSort'); if (so) so.value = '0';
+  const save = $('#frSave'), cancel = $('#frCancelEdit');
+  if (save) save.textContent = '添加友链';
+  if (cancel) cancel.hidden = true;
+  frSetTip('');
+  renderFriendAdmin();
+}
+function openFriendAdmin(){
+  const m = $('#frMask');
+  if (!m) return;
+  frResetForm();
+  m.classList.add('open');
+  loadFriends();   /* 打开时顺手拉一次最新，免得别处改过看到旧的 */
+}
+function closeFriendAdmin(){ const m = $('#frMask'); if (m) m.classList.remove('open'); }
+(function bindFriendAdmin(){
+  const btn = $('#frManageBtn');
+  if (!btn) return;
+  btn.addEventListener('click', openFriendAdmin);
+  const close = $('#frClose'); if (close) close.addEventListener('click', closeFriendAdmin);
+  const cancel = $('#frCancelEdit'); if (cancel) cancel.addEventListener('click', frResetForm);
+  const mask = $('#frMask');
+  if (mask) mask.addEventListener('click', e => { if (e.target === mask) closeFriendAdmin(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mask && mask.classList.contains('open')) closeFriendAdmin();
+  });
+
+  const save = $('#frSave');
+  if (save) save.addEventListener('click', async () => {
+    const name = ($('#frName').value || '').trim();
+    const url = ($('#frUrl').value || '').trim();
+    const desc = ($('#frDesc').value || '').trim();
+    const sort = parseInt($('#frSort').value, 10) || 0;
+    if (!name){ frSetTip('站点名不能空着'); $('#frName').focus(); return; }
+    if (!/^https?:\/\/[^\s"'<>]+$/i.test(url)){ frSetTip('网址要以 http:// 或 https:// 开头'); $('#frUrl').focus(); return; }
+    if (save.disabled) return;
+    save.disabled = true;
+    frSetTip('保存中…');
+    const wasEdit = !!frEditing;
+    try{
+      const payload = { name, url, desc, sort };
+      if (frEditing) payload.id = frEditing;
+      await api('/api/friends', { method: wasEdit ? 'PUT' : 'POST', body: JSON.stringify(payload), timeout: 12000 });
+      await loadFriends();
+      frResetForm();
+      toast(wasEdit ? '已保存' : '已添加');
+    }catch(err){
+      frSetTip(err.message || '保存失败，稍后再试');
+    }
+    save.disabled = false;
+  });
+
+  const list = $('#frList');
+  if (list) list.addEventListener('click', async e => {
+    const ed = e.target.closest('[data-fr-edit]');
+    if (ed){
+      const f = friendList.find(x => String(x.id) === String(ed.dataset.frEdit));
+      if (!f) return;
+      frEditing = f.id;
+      $('#frId').value = f.id;
+      $('#frName').value = f.name || '';
+      $('#frUrl').value = f.url || '';
+      $('#frDesc').value = f.desc || '';
+      $('#frSort').value = parseInt(f.sort, 10) || 0;
+      $('#frSave').textContent = '保存修改';
+      $('#frCancelEdit').hidden = false;
+      frSetTip('正在编辑：' + (f.name || ''));
+      renderFriendAdmin();
+      $('#frName').focus();
+      return;
+    }
+    const del = e.target.closest('[data-fr-del]');
+    if (!del) return;
+    if (!confirm('删掉这条友链？')) return;
+    del.disabled = true;
+    try{
+      await api('/api/friends?id=' + encodeURIComponent(del.dataset.frDel), { method: 'DELETE', timeout: 12000 });
+      if (String(frEditing) === String(del.dataset.frDel)) frResetForm();
+      await loadFriends();
+      toast('已删除');
+    }catch(err){
+      del.disabled = false;
+      frSetTip('删除失败：' + (err.message || '网络不太好'));
+    }
+  });
+})();
 
 /* ---- 编辑器 ---- */
 const TOOLBAR = [
@@ -5754,6 +5897,8 @@ function bindCopy(btnSel, source, okMsg){
     if (adminToken) setAdmin(true);
     await Promise.all([refreshProfileOnline(), reloadPosts(), refreshVisits(), loadFriends()]);
     if (!isAdminUser) setAdmin(false);
+    /* 身份确定后再画一遍友链区：失效 token 时不至于把管理入口留给访客 */
+    renderFriends();
   } else {
     /* 本地模式：没有登录这回事，直接放开写权限，体验跟以前一样 */
     document.body.classList.add('is-admin');
@@ -5807,7 +5952,7 @@ function bindCopy(btnSel, source, okMsg){
 /* ═══════════ 弹窗焦点管理（P2 无障碍） ═══════════
    打开时把焦点送进弹窗、Tab 在弹窗内循环；关闭后焦点回到打开前的位置 */
 (function modalA11y(){
-  const SEL = '#fxMask, #settingsDrawer, #profileMask, #shMask, #copyMask, #cmdkMask';
+  const SEL = '#fxMask, #settingsDrawer, #profileMask, #shMask, #copyMask, #cmdkMask, #frMask';
   const last = new WeakMap();
   let cur = null;
   const isOpen = el => el.classList.contains('open');
