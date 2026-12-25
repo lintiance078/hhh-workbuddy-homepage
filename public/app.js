@@ -3184,13 +3184,55 @@ function parseTags(s){
 }
 
 /* ---- Markdown 渲染（轻量实现，输出前全部转义） ---- */
+const MD_KW = {
+  js: 'const let var function return if else for while do break continue switch case default class extends super new this async await import export from try catch finally throw typeof instanceof in of delete void yield static get set true false null undefined',
+  ts: 'const let var function return if else for while do break continue switch case default class extends super new this async await import export from try catch finally throw typeof instanceof in of delete void yield static get set true false null undefined interface type enum implements public private protected readonly as',
+  json: 'true false null',
+  py: 'def class return if elif else for while import from as with try except finally raise lambda True False None in is not and or pass break continue yield async await global nonlocal del assert',
+  python: 'def class return if elif else for while import from as with try except finally raise lambda True False None in is not and or pass break continue yield async await global nonlocal del assert',
+  bash: 'if then else elif fi for do done while case esac function echo export cd sudo docker git curl npm pip python3 true false',
+  sh: 'if then else elif fi for do done while case esac function echo export cd sudo docker git curl npm pip python3 true false',
+  sql: 'select from where insert into values update set delete create table alter drop index primary key not null default and or order by limit offset group having join left right inner outer on as distinct'
+};
+const MD_HASH_COMMENT = /^(py|python|sh|bash|shell|yaml|yml|toml|ini|conf|rb|sql)$/;
+function hlEsc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+/* 极简语法高亮：注释 / 字符串 / 数字 / 关键字，认不出的原样输出 */
+function hlCode(code, lang){
+  const l = String(lang || '').toLowerCase().replace(/^language-/, '');
+  const kw = new Set(((MD_KW[l] || MD_KW.js) || '').split(/\s+/));
+  const hash = MD_HASH_COMMENT.test(l);
+  const src = String(code);
+  const re = new RegExp('(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*' + (hash ? '|#[^\\n]*' : '') +
+    '|"(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\'|`(?:\\\\.|[^`])*`|\\b\\d+(?:\\.\\d+)?\\b|[A-Za-z_$][\\w$]*)', 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))){
+    out += hlEsc(src.slice(last, m.index));
+    const tok = m[0];
+    let cls = '';
+    if (tok.startsWith('//') || tok.startsWith('/*') || (hash && tok[0] === '#')) cls = 'hl-c';
+    else if (tok[0] === '"' || tok[0] === "'" || tok[0] === '`') cls = 'hl-s';
+    else if (/^\d/.test(tok)) cls = 'hl-n';
+    else if (kw.has(tok)) cls = 'hl-k';
+    out += cls ? '<span class="' + cls + '">' + hlEsc(tok) + '</span>' : hlEsc(tok);
+    last = re.lastIndex;
+  }
+  out += hlEsc(src.slice(last));
+  return out;
+}
 function inlineMd(s){
+  const codes = [];
   let out = escHtml(s);
-  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
-  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-  out = out.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
+  /* 行内代码先抽成占位符，里面的 * ~ = 不会被后面的规则误伤 */
+  out = out.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return '\u0000C' + (codes.length - 1) + '\u0000'; });
+  out = out.replace(/!\[([^\]]*)\]\(((?:https?:\/\/|data:image\/)[^\s)]+)\)/g,
+    (m, alt, url) => '<img src="' + url + '" alt="' + alt + '" loading="lazy">');
+  out = out.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g,
     '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  out = out.replace(/==([^=]+)==/g, '<mark>$1</mark>');
+  out = out.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+  out = out.replace(/\u0000C(\d+)\u0000/g, (m, i) => '<code>' + codes[+i] + '</code>');
   return out;
 }
 /* Steam 引用卡片：封面图 + 徽标 + 标题（尽量拉真名，拉不到就用自定义/占位） */
@@ -3221,24 +3263,70 @@ function trySteamTitles(){
       .catch(() => {});   /* Steam 接口不允许跨域就保持占位，卡片照样好看 */
   });
 }
+/* 表格：| 列 | 列 | + | --- | :-: | 分隔行 */
+function mdSplitRow(t){
+  let x = t.trim();
+  if (x.startsWith('|')) x = x.slice(1);
+  if (x.endsWith('|')) x = x.slice(0, -1);
+  return x.split('|').map(c => c.trim());
+}
+function mdIsTableSep(t){
+  if (!t || !t.includes('-')) return false;
+  const cells = mdSplitRow(t);
+  return cells.length > 0 && cells.every(c => /^:?-+:?$/.test(c));
+}
+function mdAlign(s){
+  return /^:.*:$/.test(s) ? 'center' : /^:/.test(s) ? 'left' : /:$/.test(s) ? 'right' : '';
+}
+function mdTableHtml(lines, i){
+  const head = mdSplitRow(lines[i]);
+  const seps = mdSplitRow(lines[i + 1]);
+  const align = head.map((_, k) => mdAlign(seps[k] || ''));
+  let h = '<div class="md-table"><table><thead><tr>' + head.map((c, k) =>
+    '<th' + (align[k] ? ' style="text-align:' + align[k] + '"' : '') + '>' + inlineMd(c) + '</th>').join('') +
+    '</tr></thead><tbody>';
+  let j = i + 2;
+  while (j < lines.length && lines[j].trim() && lines[j].includes('|')){
+    const cells = mdSplitRow(lines[j]);
+    h += '<tr>' + head.map((_, k) =>
+      '<td' + (align[k] ? ' style="text-align:' + align[k] + '"' : '') + '>' + inlineMd(cells[k] || '') + '</td>').join('') + '</tr>';
+    j++;
+  }
+  h += '</tbody></table></div>';
+  return { html: h, next: j };
+}
+function mdCodeBlock(code, lang){
+  const l = String(lang || '').trim();
+  return '<div class="code-block"><div class="code-head"><span>' + escHtml(l || 'code') +
+    '</span><button type="button" class="code-copy">复制</button></div><pre><code' +
+    (l ? ' class="lang-' + escHtml(l) + '"' : '') + '>' + hlCode(code, l) + '</code></pre></div>';
+}
 function mdRender(src){
-  const lines = src.split('\n');
-  let html = '', para = [], quote = null, list = null, code = null;
+  const lines = String(src || '').split('\n');
+  let html = '', para = [], quote = null, list = null, code = null, codeLang = '';
   const flushPara = () => { if (para.length){ html += '<p>' + para.map(inlineMd).join('<br>') + '</p>'; para = []; } };
   const flushQuote = () => { if (quote){ html += '<blockquote>' + quote.map(inlineMd).join('<br>') + '</blockquote>'; quote = null; } };
   const flushList = () => { if (list){ html += '<' + list.tag + '>' + list.items.map(i => '<li>' + inlineMd(i) + '</li>').join('') + '</' + list.tag + '>'; list = null; } };
   const flushAll = () => { flushPara(); flushQuote(); flushList(); };
-  for (const raw of lines){
+  for (let i = 0; i < lines.length; i++){
+    const raw = lines[i];
     const t = raw.trim();
     if (code !== null){
-      if (/^```/.test(t)){ html += '<pre><code>' + escHtml(code.join('\n')) + '</code></pre>'; code = null; }
+      if (/^```/.test(t)){ html += mdCodeBlock(code.join('\n'), codeLang); code = null; codeLang = ''; }
       else code.push(raw);
       continue;
     }
-    if (/^```/.test(t)){ flushAll(); code = []; continue; }
+    const fence = t.match(/^```\s*([\w+#.-]*)/);
+    if (fence){ flushAll(); code = []; codeLang = fence[1] || ''; continue; }
     if (!t){ flushAll(); continue; }
     const steam = t.match(/^@steam\s+(https?:\S+)(?:\s*\|\s*(.+))?$/);
     if (steam){ flushAll(); html += steamCard(steam[1], steam[2] && steam[2].trim()); continue; }
+    /* 表格：当前行含 |，下一行是 --- 分隔行 */
+    if (t.includes('|') && i + 1 < lines.length && mdIsTableSep(lines[i + 1].trim())){
+      flushAll();
+      const tb = mdTableHtml(lines, i);
+      html += tb.html; i = tb.next - 1; continue;
+    }
     const h = t.match(/^(#{1,3})\s+(.*)$/);
     if (h){ flushAll(); html += '<h' + (h[1].length + 1) + '>' + inlineMd(h[2]) + '</h' + (h[1].length + 1) + '>'; continue; }
     if (/^(---|\*\*\*)$/.test(t)){ flushAll(); html += '<hr>'; continue; }
@@ -3251,10 +3339,23 @@ function mdRender(src){
     flushQuote(); flushList();
     para.push(t);
   }
-  if (code !== null) html += '<pre><code>' + escHtml(code.join('\n')) + '</code></pre>';
+  if (code !== null) html += mdCodeBlock(code.join('\n'), codeLang);
   flushAll();
   return html;
 }
+/* 代码块「复制」按钮：事件委托，预览和阅读页共用 */
+document.addEventListener('click', e => {
+  const btn = e.target && e.target.closest ? e.target.closest('.code-copy') : null;
+  if (!btn) return;
+  const block = btn.closest('.code-block');
+  const codeEl = block && block.querySelector('pre code');
+  if (!codeEl) return;
+  copyText(codeEl.textContent).then(() => {
+    btn.textContent = '已复制';
+    toast('代码已复制');
+    setTimeout(() => { btn.textContent = '复制'; }, 1400);
+  }).catch(() => toast('复制失败，手动选一下吧'));
+});
 
 /* ---- 三视图切换 + 阅读进度条 ---- */
 const readBar = $('#readProgress');
@@ -3572,8 +3673,11 @@ const TOOLBAR = [
   ['引用', '引用块 >', sel => '\n> ' + (sel || '引用的内容') + '\n'],
   ['列表', '无序列表', sel => '\n- ' + (sel || '列表项') + '\n'],
   ['代码', '行内代码', sel => '`' + (sel || 'code') + '`'],
-  ['代码块', '多行代码', sel => '\n```\n' + (sel || '代码') + '\n```\n'],
+  ['代码块', '多行代码（可在 ``` 后写语言，如 ```js）', sel => '\n```\n' + (sel || '代码') + '\n```\n'],
   ['链接', '[文字](网址)', sel => '[' + (sel || '文字') + '](https://)'],
+  ['删除线', '~~删除线~~', sel => '~~' + (sel || '删除线') + '~~'],
+  ['高亮', '==高亮==', sel => '==' + (sel || '高亮') + '=='],
+  ['表格', '插入 3 列空表格', () => '\n| 列 1 | 列 2 | 列 3 |\n| --- | --- | --- |\n| 内容 | 内容 | 内容 |\n'],
   ['Steam', '插入 Steam 引用卡片：@steam 网址 | 自定义标题(可选)', sel =>
     '\n@steam https://store.steampowered.com/app/xxxxx/ | ' + (sel || '游戏名') + '\n']
 ];
@@ -3593,6 +3697,51 @@ TOOLBAR.forEach(([label, tip, fn]) => {
   });
   edToolbar.appendChild(b);
 });
+
+/* 插入图片：本地选图 → 压到宽 ≤1200px → 转 WebP/JPEG 的 data URL 直接写进正文。
+   不依赖图床；图片太大的话会被压小，避免把文章撑爆。 */
+(function bindEditorImage(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'edImgInput'; inp.style.display = 'none';
+  document.body.appendChild(inp);
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ed-btn'; btn.textContent = '图片';
+  btn.title = '从本机选一张图，压到 ≤1200px 后直接插进正文';
+  btn.addEventListener('click', () => { inp.value = ''; inp.click(); });
+  edToolbar.appendChild(btn);
+  inp.addEventListener('change', () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)){ toast('只支持图片文件'); return; }
+    const fr = new FileReader();
+    fr.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const scale = Math.min(1, 1200 / (im.naturalWidth || 1));
+        const w = Math.max(1, Math.round(im.naturalWidth * scale));
+        const h = Math.max(1, Math.round(im.naturalHeight * scale));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(im, 0, 0, w, h);
+        let url = '';
+        try{ url = cv.toDataURL('image/webp', 0.82); }catch(e){}
+        if (!url || url.indexOf('data:image/webp') !== 0) url = cv.toDataURL('image/jpeg', 0.82);
+        const name = (f.name || '图片').replace(/\.[^.]+$/, '').replace(/[\[\]]/g, '') || '图片';
+        const ta = $('#postBody');
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        ta.setRangeText('\n![' + name + '](' + url + ')\n', s, e, 'end');
+        ta.focus();
+        updateEdMeta(); scheduleDraft();
+        toast('图片已插入（' + w + '×' + h + '）');
+      };
+      im.onerror = () => toast('这张图读不出来');
+      im.src = fr.result;
+    };
+    fr.onerror = () => toast('读取图片失败');
+    fr.readAsDataURL(f);
+  });
+})();
 
 function updateEdMeta(){
   const body = $('#postBody').value;
