@@ -25,7 +25,13 @@ hhh-workbuddy-homepage/
 │       ├── _auth.js            签发/校验 token（HMAC-SHA256）
 │       ├── login.js            POST /api/login      密码换 token
 │       ├── posts.js            GET/POST /api/posts  列表 / 新建（支持批量）
-│       └── posts/[id].js       GET/PUT/PATCH/DELETE 单篇操作
+│       ├── posts/[id].js       GET/PUT/PATCH/DELETE 单篇操作
+│       ├── post-stats.js       文章阅读量 / 点赞
+│       ├── messages.js         留言板
+│       ├── friends.js          友链
+│       └── visits.js           到访计数
+│   ├── post/[id].js            文章页服务端直出（微信/搜索引擎可直接抓到正文）
+│   ├── rss.xml.js / sitemap.xml.js
 ├── schema.sql                  D1 建表语句
 ├── wrangler.toml               Cloudflare Pages 配置
 └── README.md                   本文件
@@ -134,6 +140,12 @@ Pages 项目 → **Settings → Functions → D1 database bindings**：
 | **已隐藏** | 只有你 | 编辑器点「隐藏」，或阅读页点「隐藏」 |
 
 阅读页顶部有「转草稿 / 隐藏 / 发布」三个按钮，点一下直接切状态。
+
+### 留言板 / 阅读量 / 点赞 / 友链
+
+- 顶部「留言」标签页：填昵称（可空）和内容就能发，同 IP 10 分钟最多 5 条，管理员可以在留言上点「删除」
+- 文章阅读页标题下会显示「N 次阅读」和点赞按钮：每篇每个会话只计一次阅读，点赞按浏览器匿名编号去重
+- 关于页底部「友情链接」：数据在 D1 的 `friends` 表（`/api/friends` 管理员可增删），没有数据时不显示
 
 ### 草稿箱
 
