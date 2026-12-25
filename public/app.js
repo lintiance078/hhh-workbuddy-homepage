@@ -2768,6 +2768,17 @@ function renderPostRelated(cur){
 
 /* ═══════════ 阅读页互动：阅读量 + 点赞 ═══════════ */
 let curStats = null, likeBusy = false;
+/* 匿名访客标识：只用来给点赞去重，随机生成、只存本机 */
+function visitorId(){
+  let v = '';
+  try{ v = localStorage.getItem('visitorId') || ''; }catch(e){}
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(v)){
+    try{ v = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ''; }catch(e){ v = ''; }
+    if (!v) v = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    try{ localStorage.setItem('visitorId', v); }catch(e){}
+  }
+  return v;
+}
 function renderPostInteract(){
   const box = $('#vInteract');
   if (!box) return;
@@ -2793,10 +2804,10 @@ async function loadPostStats(id){
   try{
     let d;
     if (!seen){
-      d = await api('/api/post-stats', { method: 'POST', timeout: 8000, body: JSON.stringify({ id, action: 'view' }) });
+      d = await api('/api/post-stats', { method: 'POST', timeout: 8000, headers: { 'X-Visitor-Id': visitorId() }, body: JSON.stringify({ id, action: 'view' }) });
       try{ sessionStorage.setItem('pv_' + id, '1'); }catch(e){}
     }else{
-      d = await api('/api/post-stats?id=' + encodeURIComponent(id), { timeout: 8000 });
+      d = await api('/api/post-stats?id=' + encodeURIComponent(id), { timeout: 8000, headers: { 'X-Visitor-Id': visitorId() } });
     }
     if (d && d.ok && viewPostId === id){
       curStats = { id, views: d.views || 0, likes: d.likes || 0, liked: !!d.liked };
@@ -2813,7 +2824,7 @@ async function loadPostStats(id){
     const action = curStats.liked ? 'unlike' : 'like';
     const id = curStats.id;
     try{
-      const d = await api('/api/post-stats', { method: 'POST', timeout: 8000, body: JSON.stringify({ id, action }) });
+      const d = await api('/api/post-stats', { method: 'POST', timeout: 8000, headers: { 'X-Visitor-Id': visitorId() }, body: JSON.stringify({ id, action }) });
       if (d && d.ok && curStats && curStats.id === id){
         curStats.likes = d.likes || 0;
         curStats.liked = !!d.liked;

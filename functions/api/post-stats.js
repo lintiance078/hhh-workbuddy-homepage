@@ -5,16 +5,24 @@
  *
  * 规则：
  *   · 阅读量：前端每个会话对每篇只 POST 一次 view（sessionStorage 去重），刷新走 GET
- *   · 点赞：同一访客（IP 的 SHA-256 哈希）对同一篇只算一次；liked 告诉前端这颗心亮不亮
+ *   · 点赞：同一访客（匿名 visitorId，退化为 IP 哈希）对同一篇只算一次；liked 告诉前端这颗心亮不亮
  *   · 访客只能给「已发布且没关分享」的文章计数，草稿/隐藏返回 404
  *   · 表还没建时 GET 返回 0，POST 报错但不影响页面
  */
 import { isAdmin, json } from './_auth.js';
 
 async function whoOf(request, postId){
-  const raw = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || '0.0.0.0';
-  const ip = raw.split(',')[0].trim();
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hhh-like|' + ip + '|' + postId));
+  /* 优先用前端 localStorage 里的匿名 visitorId：手机切网/换出口 IP 也不会丢点赞；
+     没带（老客户端 / 脚本）就退回 IP 哈希 */
+  const vid = (request.headers.get('X-Visitor-Id') || '').trim();
+  let base;
+  if (/^[A-Za-z0-9_-]{8,64}$/.test(vid)){
+    base = 'vid:' + vid;
+  }else{
+    const raw = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || '0.0.0.0';
+    base = 'ip:' + raw.split(',')[0].trim();
+  }
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hhh-like|' + base + '|' + postId));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 }
 
