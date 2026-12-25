@@ -114,7 +114,7 @@
 @media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
 </style>
 <!--FA-LOCAL-END-->
-<link rel="stylesheet" href="app.css?v=822b6bc5">
+<link rel="stylesheet" href="app.css?v=8bfd2fd1">
 </head>
 <body>
 
@@ -1100,7 +1100,10 @@
       </div>
       <div class="fr-form-row fr-form-row2">
         <input class="pf-input" id="frDesc" type="text" maxlength="80" placeholder="一句话描述（可不填）" aria-label="描述">
-        <input class="pf-input fr-sort" id="frSort" type="number" step="1" value="0" placeholder="排序" aria-label="排序（数字越小越靠前）">
+        <div class="fr-sort-wrap">
+          <span>排序</span>
+          <input class="pf-input fr-sort" id="frSort" type="number" step="1" value="0" inputmode="numeric" placeholder="0" aria-label="排序（数字越小越靠前）" title="数字越小越靠前">
+        </div>
       </div>
       <div class="btn-row fr-form-btns">
         <button class="btn primary" id="frSave" type="button">添加友链</button>
