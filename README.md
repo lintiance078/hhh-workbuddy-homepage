@@ -18,7 +18,8 @@
 ```
 hhh-workbuddy-homepage/
 ├── public/
-│   └── index.html              前端（单文件，样式+逻辑全在里面）
+│   ├── index.html              页面骨架（样式在 app.css，逻辑在 app.js）
+│   ├── app.css / app.js    前端样式与主脚本（app-aiimg.js 是文生图工具）
 ├── functions/
 │   └── api/
 │       ├── _auth.js            签发/校验 token（HMAC-SHA256）
@@ -194,5 +195,5 @@ wrangler pages dev public --d1=DB
 存在浏览器 `localStorage` 里。**换电脑、清缓存、换浏览器都会没**。重要内容记得及时上传到线上。
 
 **Q：图片放哪？**
-`public/` 目录下。`avatar.png`（头像原图）、`weixin_qr.png` / `alipay_qr.png`（赞赏码）是可选的，不放就用占位显示，不会有问题。
+`public/` 目录下。`avatar.webp`（头像，`avatar.png` 是原图兼回退）、`weixin_qr.webp` / `alipay_qr.webp`（赞赏码）是可选的，不放就用占位显示，不会有问题。
 首页实际加载的头像压成了 `avatar.webp`（256px，几 KB），分享封面是 `og-cover.png`（1200×630）——换头像或站名后跑 `python3 .handover/scripts/make_assets.py` 重新生成。
