@@ -38,9 +38,17 @@ export async function onRequestPost({ request, env }){
   try{ body = await request.json(); }catch(e){
     return json({ ok: false, error: '请求体不是合法 JSON' }, 400);
   }
-  const name = String(body.name || '').trim().slice(0, MAX_NAME) || '路人';
-  const content = String(body.content || '').trim().slice(0, MAX_LEN);
+  const rawName = String(body.name || '').trim();
+  const content = String(body.content || '').trim();
   if (!content) return json({ ok: false, error: '说点什么再发吧' }, 400);
+  /* 超长直接拒绝，不做静默截断——不然用户以为发出去了，实际后半截没了 */
+  if (rawName.length > MAX_NAME){
+    return json({ ok: false, error: '昵称最多 ' + MAX_NAME + ' 个字，现在有 ' + rawName.length + ' 个字' }, 400);
+  }
+  if (content.length > MAX_LEN){
+    return json({ ok: false, error: '留言最多 ' + MAX_LEN + ' 字，现在有 ' + content.length + ' 字，删掉一点再发' }, 400);
+  }
+  const name = rawName || '路人';
 
   const now = Date.now();
   const iph = await ipHash(request);

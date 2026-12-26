@@ -1661,14 +1661,25 @@ body.fx-noise .noise{display:block}
 
 /* 毛玻璃（开关控制）
    注意：毛玻璃 + 背后有动画的图层 = 每帧都要重新采样模糊，低端机吃不消。
-   加 contain 把重绘范围锁在卡片自己身上，别牵连整页。 */
+   加 contain 把重绘范围锁在卡片自己身上，别牵连整页。
+
+   ⚠️ 玻璃层不能直接挂在 .card 上：backdrop-filter / contain:paint 会给
+   后代 position:fixed 创建新的包含块，而手机底栏 #tabs 就在 .card 里面，
+   一开毛玻璃底栏就会被顶出屏幕。所以改由 ::before 伪元素承载玻璃层。 */
 body.fx-glass .card{
+  position:relative;
+  isolation:isolate;
+  background:transparent;
+}
+body.fx-glass .card::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  pointer-events:none;
   background:rgba(26,27,31,.62);
   -webkit-backdrop-filter:blur(12px) saturate(135%);
   backdrop-filter:blur(12px) saturate(135%);
   contain:paint;
 }
-html[data-theme="light"] body.fx-glass .card{background:rgba(255,255,255,.68)}
+html[data-theme="light"] body.fx-glass .card::before{background:rgba(255,255,255,.68)}
 body.fx-glass .cmdk-box,body.fx-glass .palette-pop,body.fx-glass .settings-modal{
   -webkit-backdrop-filter:blur(12px) saturate(135%);
   backdrop-filter:blur(12px) saturate(135%);
@@ -2361,19 +2372,38 @@ body.cur-trail .trail-dot{display:block}
 .mini-timeline li:first-child{border-top:none}
 .mini-timeline em{font-style:normal;color:var(--accent);font-weight:600;min-width:34px}
 .mini-timeline span{color:var(--muted)}
-.qr-mini{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.qr-mini-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.qr-mini{display:flex;align-items:center;gap:16px;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.qr-mini-text{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 140px}
 .qr-mini-text b{font-size:13.5px}
-.qr-mini-text span{font-size:12.5px;color:var(--muted)}
-.qr-pair{display:flex;gap:10px;margin-left:auto;flex-shrink:0}
-.qr-mini .qr-card{width:86px;margin:0;padding:0;border:none;background:none}
-.qr-mini .qr-card .ph{min-height:86px;aspect-ratio:1;font-size:0;padding:0}
-.qr-mini .qr-card .ph img{width:86px;height:86px;border-radius:8px}
-.qr-mini .qr-card p{text-align:center;margin:3px 0 0;font-size:11.5px}
+.qr-mini-text span{font-size:12.5px;line-height:1.6;color:var(--muted)}
+/* 收款码按可扫尺寸显示（约 168px 方图，二维码本体 ≥130px），点一下能放大 */
+.qr-pair{display:grid;grid-template-columns:repeat(2,168px);gap:10px;margin-left:auto;flex-shrink:0}
+.qr-mini .qr-card{
+  width:100%;margin:0;padding:0;border:none;background:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:stretch;font-family:inherit;color:inherit;
+  border-radius:12px;
+}
+.qr-mini .qr-card .ph{
+  width:100%;min-height:0;aspect-ratio:1;font-size:12px;padding:0;margin:0;
+  border:1px solid var(--line);border-radius:12px;background:var(--hover);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  transition:border-color .15s;
+}
+.qr-mini .qr-card:hover .ph{border-color:var(--accent)}
+.qr-mini .qr-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.qr-mini .qr-card .ph.has-qr{background:#fff}
+.qr-mini .qr-card .ph img{width:100%;height:auto;display:block;border-radius:11px}
+.qr-mini .qr-card .qr-name{text-align:center;margin:5px 0 0;font-size:12px;color:var(--muted)}
+/* 收款码放大弹窗 */
+#qrMask .settings-modal{width:min(420px,100%);text-align:center}
+#qrMask .sm-head{text-align:left}
+.qr-zoom-img{width:min(340px,100%);height:auto;display:block;margin:8px auto 0;border-radius:14px;
+  background:#fff;border:1px solid var(--line)}
+.qr-zoom-cap{font-size:12px;color:var(--muted);margin:8px 0 4px;line-height:1.6}
 @media (max-width:720px){
   .about-extra{grid-template-columns:1fr}
-  .qr-mini{flex-wrap:wrap}
-  .qr-pair{margin-left:0}
+  .qr-mini{flex-wrap:wrap;gap:10px;padding:12px 10px}
+  .qr-pair{width:100%;margin-left:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 }
 
 /* ===== P2 打磨：文生图工具改用站点主题色 ===== */

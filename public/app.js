@@ -3888,15 +3888,20 @@ $('#dbPushAll').addEventListener('click', pushAllLocalDrafts);
 let editingLocalId = null;
 
 
-/* ═══════════ 赞赏码（有图就显示） ═══════════ */
-/* 把 weixin_qr.webp / alipay_qr.webp 放进 public/ 就会自动出现；
-   没有这两个文件时保留占位提示，不会报错。
-   图片加载成功后给容器加 .has-qr：去掉灰底和最小高度，让白底收款码铺满。 */
-[['weixin_qr.webp','qrWxPh'],['alipay_qr.webp','qrAliPh']].forEach(([src, id]) => {
+/* ═══════════ 赞赏码（有图就显示；点一下放大） ═══════════ */
+/* public/ 里放 weixin_qr_sq.webp / alipay_qr_sq.webp（从收款海报裁出来的
+   正方形二维码图）就会自动出现；没有时保留占位提示，不会报错。
+   图片加载成功后给容器加 .has-qr：去掉灰底，让白底二维码铺满卡片。
+   点击卡片弹出放大层，长按/扫码都方便。 */
+const QR_FILES = {
+  wx:  ['weixin_qr_sq.webp', 'qrWxPh', '微信收款码'],
+  ali: ['alipay_qr_sq.webp', 'qrAliPh', '支付宝收款码']
+};
+Object.values(QR_FILES).forEach(([src, id, label]) => {
   const box = $('#' + id);
   const img = new Image();
   const absSrc = (location.protocol === 'file:' ? '' : '/') + src;   /* /post/<id> 页面里相对路径会跑偏 */
-  img.alt = id === 'qrWxPh' ? '微信收款码' : '支付宝收款码';
+  img.alt = label;
   img.loading = 'lazy';          /* 关于页不打开就不下载这两张图 */
   img.decoding = 'async';
   /* 先挂进占位框（透明，但保留布局盒子），lazy 才会生效——没进 DOM 或在
@@ -3911,6 +3916,30 @@ let editingLocalId = null;
   box.appendChild(img);
   img.src = absSrc;
 });
+
+(function bindQrZoom(){
+  const mask = $('#qrMask'), big = $('#qrZoomImg'), title = $('#qrZoomTitle');
+  if (!mask || !big) return;
+  const close = () => mask.classList.remove('open');
+  const open = kind => {
+    const conf = QR_FILES[kind];
+    if (!conf) return;
+    const srcImg = $('#' + conf[1] + ' img');
+    big.src = (srcImg && srcImg.naturalWidth > 0)
+      ? srcImg.src
+      : ((location.protocol === 'file:' ? '' : '/') + conf[0]);
+    big.alt = conf[2];
+    if (title) title.textContent = conf[2];
+    mask.classList.add('open');
+  };
+  document.querySelectorAll('[data-qr]').forEach(btn =>
+    btn.addEventListener('click', () => open(btn.dataset.qr)));
+  const closeBtn = $('#qrZoomClose'); if (closeBtn) closeBtn.addEventListener('click', close);
+  mask.addEventListener('click', e => { if (e.target === mask) close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mask.classList.contains('open')) close();
+  });
+})();
 
 /* ═══════════ 工具：表情密文翻译器 v3（密钥版） ═══════════
    基于 mimi 原版的改造史：
@@ -5972,7 +6001,7 @@ function bindCopy(btnSel, source, okMsg){
 /* ═══════════ 弹窗焦点管理（P2 无障碍） ═══════════
    打开时把焦点送进弹窗、Tab 在弹窗内循环；关闭后焦点回到打开前的位置 */
 (function modalA11y(){
-  const SEL = '#fxMask, #settingsDrawer, #profileMask, #shMask, #copyMask, #cmdkMask, #frMask';
+  const SEL = '#fxMask, #settingsDrawer, #profileMask, #shMask, #copyMask, #cmdkMask, #frMask, #qrMask';
   const last = new WeakMap();
   let cur = null;
   const isOpen = el => el.classList.contains('open');

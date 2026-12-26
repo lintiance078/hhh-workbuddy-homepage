@@ -114,7 +114,7 @@
 @media (prefers-reduced-motion:reduce){.fa-spin{animation:none}}
 </style>
 <!--FA-LOCAL-END-->
-<link rel="stylesheet" href="app.css?v=8bfd2fd1">
+<link rel="stylesheet" href="app.css?v=9154edda">
 </head>
 <body>
 
@@ -340,17 +340,17 @@
       <div class="qr-mini">
         <div class="qr-mini-text">
           <b>请作者喝杯汽水</b>
-          <span>觉得这里的东西有用，扫码随意打赏</span>
+          <span>觉得这里的东西有用，扫码随意打赏；点二维码可以放大着扫。</span>
         </div>
         <div class="qr-pair">
-          <div class="qr-card">
-            <div class="ph" id="qrWxPh">微信收款码</div>
-            <p>微信</p>
-          </div>
-          <div class="qr-card">
-            <div class="ph" id="qrAliPh">支付宝收款码</div>
-            <p>支付宝</p>
-          </div>
+          <button class="qr-card" type="button" data-qr="wx" aria-label="放大查看微信收款码">
+            <span class="ph" id="qrWxPh">微信收款码</span>
+            <span class="qr-name">微信</span>
+          </button>
+          <button class="qr-card" type="button" data-qr="ali" aria-label="放大查看支付宝收款码">
+            <span class="ph" id="qrAliPh">支付宝收款码</span>
+            <span class="qr-name">支付宝</span>
+          </button>
         </div>
       </div>
     </section>
@@ -1081,6 +1081,20 @@
   </div>
 </div>
 
+<!-- ═══ 收款码放大查看（点关于页二维码打开） ═══ -->
+<div class="settings-mask" id="qrMask">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-label="收款码放大查看">
+    <div class="sm-head">
+      <h3 id="qrZoomTitle">收款码</h3>
+      <button class="icon-btn" id="qrZoomClose" aria-label="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <img class="qr-zoom-img" id="qrZoomImg" alt="收款码大图">
+    <p class="qr-zoom-cap">手机扫一扫就能付，长按图片也可以保存。点空白处或按 Esc 关闭。</p>
+  </div>
+</div>
+
 <!-- ═══ 友链管理弹窗（仅管理员） ═══ -->
 <div class="settings-mask" id="frMask">
   <div class="settings-modal" role="dialog" aria-modal="true" aria-label="管理友链">
@@ -1142,6 +1156,6 @@
     <p class="sh-hint">微信 / QQ 里没有网页分享接口，点「复制链接」再粘贴给朋友就行</p>
   </div>
 </div>
-<script src="app.js?v=a3c51527" defer></script>
+<script src="app.js?v=243f3638" defer></script>
 </body>
 </html>
